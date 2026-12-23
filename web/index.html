@@ -20,7 +20,7 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:var(--ca
 :focus-visible{outline:2px solid var(--accent)}
 #bar{position:fixed;left:20px;bottom:20px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 340px)}
 .desktop,.desktop.photo{background:transparent}.desktop .web{display:none}
-.web-only-hidden{display:none}
+.desktop #bar{left:50%;transform:translateX(-50%);width:max-content}
 @media(max-width:1000px){#side,#clock,#bar{position:static;transform:none;margin:20px auto;max-width:92%}#clock{width:340px;height:340px}#bar{justify-content:center}}
 </style></head><body>
 <main id="clock" class="hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></main>
@@ -43,13 +43,13 @@ const desktop=navigator.userAgent.includes("Electron");
 if(desktop)document.body.classList.add("desktop");
 $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Setup.exe`;
 
-const T={"Coquette pink":["#ffd1dc","#fff4f7cc","#7a2846","#e0527e"],"Cherry wine":["#4a0a17","#82172ccc","#ffe9ec","#ff9aaa"],"Matcha milk":["#cbdcb4","#f8f6e9cc","#35502c","#6f9150"],"Lavender night":["#211b3d","#3d3268cc","#f0eaff","#b9a2ff"]};
+const T={"Moonlit navy":["#0b2650","#143561d9","#f5ecd9","#d9bf85"],"Coquette pink":["#ffd1dc","#fff4f7cc","#7a2846","#e0527e"],"Cherry wine":["#4a0a17","#82172ccc","#ffe9ec","#ff9aaa"],"Matcha milk":["#cbdcb4","#f8f6e9cc","#35502c","#6f9150"],"Lavender night":["#211b3d","#3d3268cc","#f0eaff","#b9a2ff"]};
 const paint=c=>["bg","card","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
 for(const name in T){const b=document.createElement("button");b.textContent=name;b.style.cssText=`background:${T[name][0]};color:${T[name][2]};margin:0 4px 4px 0`;
 b.onclick=()=>{paint(T[name]);document.body.classList.remove("photo");save("colors",JSON.stringify(T[name]));save("photo","")};$("themes").append(b)}
 
 function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M==r?(g-b)/d%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,d?d/(1-Math.abs(M+m-1)):0,(M+m)/2]}
-function match(img){const c=document.createElement("canvas"),s=Math.min(1,1600/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+function match(img){const c=document.createElement("canvas"),z=Math.min(1,1600/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
 const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
 const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));let light=0;
 for(let i=0;i<p.length;i+=4){const[h,s,l]=hsl(p[i],p[i+1],p[i+2]);light+=l;const k=bins[Math.floor(h/30)%12],w=s*(1-Math.abs(2*l-1));k.n+=w;k.h+=h*w;k.s+=s*w}
