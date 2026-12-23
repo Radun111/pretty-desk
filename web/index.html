@@ -22,16 +22,24 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:var(--ca
 .desktop,.desktop.photo{background:transparent}.desktop .web{display:none}
 .desktop #bar{left:50%;transform:translateX(-50%);width:max-content}
 @media(max-width:1000px){#side,#clock,#bar{position:static;transform:none;margin:20px auto;max-width:92%}#clock{width:340px;height:340px}#bar{justify-content:center}}
+[hidden]{display:none!important}
+#edit{position:fixed;left:50%;bottom:20px;transform:translateX(-50%)}
+.editing #edit,body:not(.editing) #bar{display:none}
+#picks label{margin-right:10px;background:var(--card);border-radius:99px;padding:6px 10px;display:inline-block}
+.desktop.photo.editing{background:var(--img) center/cover}
 </style></head><body>
 <main id="clock" class="hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></main>
 <aside id="side">
-<section class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
-<section class="w hit"><div class="head">My notes</div><textarea id="notes" placeholder="Write something for today"></textarea></section>
+<section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
+<section id="pad" class="w hit"><div class="head">My notes</div><textarea id="notes" placeholder="Write something for today"></textarea></section>
 </aside>
+<button id="edit" class="hit">Edit my desk</button>
 <nav id="bar" class="hit">
+<span id="picks"></span>
 <span id="themes"></span>
-<label class="btn">Match my wallpaper<input id="file" type="file" accept="image/*" hidden></label>
+<label class="btn">Upload wallpaper<input id="file" type="file" accept="image/*" hidden></label>
 <a class="btn web" id="dl">Download for Windows</a>
+<button id="done">Save</button>
 <button id="quit" hidden>Close widgets</button>
 </nav>
 <script>
@@ -46,18 +54,19 @@ $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Set
 const T={"Moonlit navy":["#0b2650","#143561d9","#f5ecd9","#d9bf85"],"Coquette pink":["#ffd1dc","#fff4f7cc","#7a2846","#e0527e"],"Cherry wine":["#4a0a17","#82172ccc","#ffe9ec","#ff9aaa"],"Matcha milk":["#cbdcb4","#f8f6e9cc","#35502c","#6f9150"],"Lavender night":["#211b3d","#3d3268cc","#f0eaff","#b9a2ff"]};
 const paint=c=>["bg","card","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
 for(const name in T){const b=document.createElement("button");b.textContent=name;b.style.cssText=`background:${T[name][0]};color:${T[name][2]};margin:0 4px 4px 0`;
-b.onclick=()=>{paint(T[name]);document.body.classList.remove("photo");save("colors",JSON.stringify(T[name]));save("photo","")};$("themes").append(b)}
+b.onclick=()=>{paint(T[name]);save("colors",JSON.stringify(T[name]))};$("themes").append(b)}
 
 function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M==r?(g-b)/d%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,d?d/(1-Math.abs(M+m-1)):0,(M+m)/2]}
-function match(img){const c=document.createElement("canvas"),z=Math.min(1,1600/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
 const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
 const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));let light=0;
 for(let i=0;i<p.length;i+=4){const[h,s,l]=hsl(p[i],p[i+1],p[i+2]);light+=l;const k=bins[Math.floor(h/30)%12],w=s*(1-Math.abs(2*l-1));k.n+=w;k.h+=h*w;k.s+=s*w}
 const top=bins.sort((a,b)=>b.n-a.n)[0],h=top.n?top.h/top.n:0,s=top.n?Math.min(80,top.s/top.n*100):0,dark=light/1600<.5;
 const col=(l,a="")=>`hsl(${h} ${s}% ${l}%${a})`;
 const colors=dark?[col(14),col(22," / .82"),col(94),col(75)]:[col(85),col(96," / .82"),col(24),col(44)];
-const url=c.toDataURL("image/jpeg",.8);paint(colors);show(url);save("colors",JSON.stringify(colors));save("photo",url)}
-const show=url=>{root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo")};
+const url=c.toDataURL("image/jpeg",.92);paint(colors);show(url);save("colors",JSON.stringify(colors));save("photo",url)}
+let photo="";
+const show=url=>{photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo")};
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>match(i);i.onerror=()=>alert("That file couldn't be opened. Try a JPG or PNG.");i.src=URL.createObjectURL(f)};
 if(load("colors"))paint(JSON.parse(load("colors")));
 if(load("photo"))show(load("photo"));
@@ -74,6 +83,18 @@ let m=new Date().getDate();const say=()=>$("msg").textContent=M[m++%M.length];$(
 $("notes").value=load("notes")||"";$("notes").oninput=e=>save("notes",e.target.value);
 tick();calendar();say();let day=new Date().getDate();
 setInterval(()=>{tick();if(new Date().getDate()!=day){day=new Date().getDate();calendar();say()}},1000);
+
+const on=Object.assign({clock:true,calendar:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
+function apply(){$("time").hidden=$("date").hidden=!on.clock;$("msg").hidden=!on.messages;$("clock").hidden=!on.clock&&!on.messages;$("cal").hidden=!on.calendar;$("pad").hidden=!on.notes}
+for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+k[0].toUpperCase()+k.slice(1));$("picks").append(l)}
+const editing=v=>document.body.classList[v?"add":"remove"]("editing");
+apply();editing(!load("saved"));
+$("edit").onclick=()=>editing(true);
+$("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
+function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
+const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
+const ps=`Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int SystemParametersInfo(int a,int b,string c,int d);}'; [W]::SystemParametersInfo(20,0,$env:WP,3)`;
+require("child_process").execFile("powershell",["-NoProfile","-EncodedCommand",Buffer.from(ps,"utf16le").toString("base64")],{env:{...process.env,WP:file}},e=>{if(e)alert("Windows couldn't change the wallpaper. Set it in Settings, under Personalisation.")})}
 
 if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
 // Clicks pass through to your desktop unless the mouse is over a widget
