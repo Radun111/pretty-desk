@@ -1,37 +1,40 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty Desk</title>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffd1dc;--card:#fff4f7cc;--ink:#7a2846;--accent:#e0527e}
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;font:14px Nunito,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 45%,var(--card),var(--bg) 60%) fixed;background-color:var(--bg)}
+:root{--bg:#ffd1dc;--ink:#7a2846;--accent:#c23b68;--img:none;--blur:none}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;font:13px Nunito,sans-serif;color:var(--ink);background:var(--bg)}
 body.photo{background:var(--img) center/cover fixed}
-.w{background:var(--card);border-radius:22px;padding:16px;backdrop-filter:blur(10px)}
-#side{position:fixed;top:20px;right:20px;width:280px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:14px}
-#clock{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center;background:var(--card);border-radius:50%;width:380px;height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-h1{font:400 92px "Bodoni Moda",serif;font-variant-numeric:tabular-nums}
-#msg{max-width:270px;margin-top:14px;cursor:pointer;background:none;border:0;color:inherit;font:italic 18px "Bodoni Moda",serif}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:500 18px "Bodoni Moda",serif}
-#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
-#days span{padding:4px 0;border-radius:50%}
-#days .today{background:var(--accent);color:var(--card);font-weight:700}
-textarea{width:100%;height:170px;resize:none;border:0;background:none;color:inherit;font:inherit;line-height:1.8}
-button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--accent);border-radius:99px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.desktop,.desktop.photo{background:transparent}.desktop.photo.editing{background:var(--img) center/cover}
+.w{background:linear-gradient(#ffffff9e,#ffffff9e),var(--blur) center/cover fixed,#ffffffc4;border:1px solid #fff;border-radius:16px;padding:12px}
+#clock{position:fixed;top:14px;left:0;right:310px;margin:auto;width:430px;max-width:95%;text-align:center}
+h1{font:500 54px "Bodoni Moda",serif;line-height:1.1}
+#msg{border:0;background:none;font:italic 15px "Bodoni Moda",serif}
+#side{position:fixed;top:14px;right:14px;width:290px;max-height:calc(100vh - 28px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+.head{display:flex;justify-content:space-between;align-items:center}
+#month{font:600 30px "Dancing Script",cursive}
+#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+#days button{border:0;background:none;padding:3px 0;border-radius:9px;position:relative}
+#days .mark:after{content:"♥";position:absolute;right:2px;top:-2px;font-size:8px;color:var(--accent)}
+#days .today{border:1px solid var(--accent)}#days .sel{background:var(--accent);color:#fff}#days .sel:after{color:#fff}
+h2{font:600 20px "Dancing Script",cursive}
+#list{list-style:none;padding:0;max-height:80px;overflow:auto;line-height:1.6}
+textarea,input[type=date]{width:100%;border:1px solid #0002;border-radius:8px;background:#fff9;color:inherit;font:inherit;padding:6px;margin:4px 0}
+textarea{height:64px;resize:none}
+button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;border:1px solid var(--accent);border-radius:99px;padding:5px 11px;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent)}
-#bar{position:fixed;left:20px;bottom:20px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 340px)}
-.desktop,.desktop.photo{background:transparent}.desktop .web{display:none}
-.desktop #bar{left:50%;transform:translateX(-50%);width:max-content}
-@media(max-width:1000px){#side,#clock,#bar{position:static;transform:none;margin:20px auto;max-width:92%}#clock{width:340px;height:340px}#bar{justify-content:center}}
-[hidden]{display:none!important}
-#edit{position:fixed;left:50%;bottom:20px;transform:translateX(-50%)}
-.editing #edit,body:not(.editing) #bar{display:none}
-#picks label{margin-right:10px;background:var(--card);border-radius:99px;padding:6px 10px;display:inline-block}
-.desktop.photo.editing{background:var(--img) center/cover}
+#bar{position:fixed;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 340px)}
+.btn{text-decoration:none}.desktop .web{display:none}
+#picks label{display:inline-block;margin-right:6px;background:#fffc;border-radius:99px;padding:5px 9px}
+#edit{position:fixed;left:14px;bottom:14px}.editing #edit,body:not(.editing) #bar{display:none}
+@media(max-width:850px){#clock,#side,#bar{position:static;margin:12px auto;max-width:95%;max-height:none}}
 </style></head><body>
-<main id="clock" class="hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></main>
+<header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></header>
 <aside id="side">
 <section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
-<section id="pad" class="w hit"><div class="head">My notes</div><textarea id="notes" placeholder="Write something for today"></textarea></section>
+<section id="info" class="w hit"><h2 id="picked"></h2><ul id="list"></ul></section>
+<section id="pad" class="w hit"><h2>My notes</h2><input type="date" id="when" aria-label="Note date"><textarea id="notes" placeholder="Write your note"></textarea><button id="keep">Save note</button> <span id="status" role="status"></span></section>
 </aside>
 <button id="edit" class="hit">Edit my desk</button>
 <nav id="bar" class="hit">
@@ -43,49 +46,68 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:var(--ca
 <button id="quit" hidden>Close widgets</button>
 </nav>
 <script>
-// Change this to your GitHub username and repository name
 const REPO="Radun111/pretty-desk";
 const $=id=>document.getElementById(id),root=document.documentElement;
-const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
 const desktop=navigator.userAgent.includes("Electron");
 if(desktop)document.body.classList.add("desktop");
 $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Setup.exe`;
 
-const T={"Moonlit navy":["#0b2650","#143561d9","#f5ecd9","#d9bf85"],"Coquette pink":["#ffd1dc","#fff4f7cc","#7a2846","#e0527e"],"Cherry wine":["#4a0a17","#82172ccc","#ffe9ec","#ff9aaa"],"Matcha milk":["#cbdcb4","#f8f6e9cc","#35502c","#6f9150"],"Lavender night":["#211b3d","#3d3268cc","#f0eaff","#b9a2ff"]};
-const paint=c=>["bg","card","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
-for(const name in T){const b=document.createElement("button");b.textContent=name;b.style.cssText=`background:${T[name][0]};color:${T[name][2]};margin:0 4px 4px 0`;
-b.onclick=()=>{paint(T[name]);save("colors",JSON.stringify(T[name]))};$("themes").append(b)}
-
-function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M==r?(g-b)/d%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,d?d/(1-Math.abs(M+m-1)):0,(M+m)/2]}
-function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
-const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));let light=0;
-for(let i=0;i<p.length;i+=4){const[h,s,l]=hsl(p[i],p[i+1],p[i+2]);light+=l;const k=bins[Math.floor(h/30)%12],w=s*(1-Math.abs(2*l-1));k.n+=w;k.h+=h*w;k.s+=s*w}
-const top=bins.sort((a,b)=>b.n-a.n)[0],h=top.n?top.h/top.n:0,s=top.n?Math.min(80,top.s/top.n*100):0,dark=light/1600<.5;
-const col=(l,a="")=>`hsl(${h} ${s}% ${l}%${a})`;
-const colors=dark?[col(14),col(22," / .82"),col(94),col(75)]:[col(85),col(96," / .82"),col(24),col(44)];
-const url=c.toDataURL("image/jpeg",.92);paint(colors);show(url);save("colors",JSON.stringify(colors));save("photo",url)}
+// Colours: background, text, accent
+const T={"Rose":["#ffd1dc","#7a2846","#c23b68"],"Cherry":["#5c1420","#6b1424","#a3243b"],"Matcha":["#cbdcb4","#35502c","#557536"],"Lavender":["#d9d0f5","#3d3268","#6d54b8"],"Navy":["#0b2650","#0b2650","#8a6a24"]};
+const paint=c=>["bg","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
+for(const name in T){const b=document.createElement("button");b.textContent=name;b.onclick=()=>{paint(T[name]);save("theme",JSON.stringify(T[name]))};$("themes").append(b)}
 let photo="";
-const show=url=>{photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo")};
+function show(url){photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo");
+const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(9px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
+function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const t=document.createElement("canvas");t.width=t.height=1;const x=t.getContext("2d");x.drawImage(img,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;
+const M=Math.max(r,g,b),d=M-Math.min(r,g,b);const h=!d?0:(60*(M==r?(g-b)/d:M==g?(b-r)/d+2:(r-g)/d+4)+360)%360;
+const col=l=>`hsl(${h} ${d?55:0}% ${l}%)`,colors=[col(80),col(20),col(38)],url=c.toDataURL("image/jpeg",.92);
+paint(colors);show(url);save("theme",JSON.stringify(colors));save("photo",url)}
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>match(i);i.onerror=()=>alert("That file couldn't be opened. Try a JPG or PNG.");i.src=URL.createObjectURL(f)};
-if(load("colors"))paint(JSON.parse(load("colors")));
+if(load("theme"))paint(JSON.parse(load("theme")));
 if(load("photo"))show(load("photo"));
 
-function tick(){const n=new Date();$("time").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-let offset=0;
-function calendar(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+offset,1),len=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
-$("month").textContent=d.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
-let h=[..."MTWTFSS"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat((d.getDay()+6)%7);
-for(let i=1;i<=len;i++)h+=`<span class="${!offset&&i==n.getDate()?"today":""}">${i}</span>`;$("days").innerHTML=h}
-$("prev").onclick=()=>{offset--;calendar()};$("next").onclick=()=>{offset++;calendar()};
-const M=["You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","Be as kind to yourself as you are to others.","You deserve good things.","Rest is part of the plan.","Today has something lovely in it."];
-let m=new Date().getDate();const say=()=>$("msg").textContent=M[m++%M.length];$("msg").onclick=say;
-$("notes").value=load("notes")||"";$("notes").oninput=e=>save("notes",e.target.value);
-tick();calendar();say();let day=new Date().getDate();
-setInterval(()=>{tick();if(new Date().getDate()!=day){day=new Date().getDate();calendar();say()}},1000);
+const ICONS=["❄️⛄","💝🌹","🌷🍀","🐰🌧️","🌸🦋","🍓🐚","🍉🏖️","🌻🍦","🍂📚","🎃👻","🍁🧸","🎄🎁"];
+const FIXED={"1-1":"🎉 New Year’s Day","2-14":"💝 Valentine’s Day","3-8":"💐 International Women’s Day","3-21":"📜 World Poetry Day","3-22":"💧 World Water Day","4-7":"🩺 World Health Day","4-22":"🌍 Earth Day","4-23":"📚 World Book Day","5-1":"🛠️ International Workers’ Day","6-5":"🌿 World Environment Day","6-8":"🌊 World Oceans Day","6-21":"🧘 International Yoga Day","7-30":"🤝 Friendship Day (UN)","8-12":"🌟 International Youth Day","9-21":"🕊️ International Day of Peace","9-27":"✈️ World Tourism Day","10-1":"☕ International Coffee Day","10-5":"🍎 World Teachers’ Day","10-10":"💚 World Mental Health Day","10-31":"🎃 Halloween","11-13":"💛 World Kindness Day","11-20":"🧒 World Children’s Day","12-10":"⚖️ Human Rights Day","12-24":"🌟 Christmas Eve","12-25":"🎄 Christmas Day","12-31":"🥂 New Year’s Eve"};
+const lunar=(d,cal)=>{try{return new Intl.DateTimeFormat("en-u-ca-"+cal,{month:"numeric",day:"numeric"}).formatToParts(d).filter(p=>p.type=="month"||p.type=="day").map(p=>p.value).join("-")}catch{return""}};
+function events(d){const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),out=[];if(FIXED[m+"-"+day])out.push(FIXED[m+"-"+day]);
+const nth=Math.ceil(day/7),w=d.getDay();
+if(m==5&&w==0&&nth==2)out.push("🌷 Mother’s Day (many countries)");if(m==6&&w==0&&nth==3)out.push("👔 Father’s Day (many countries)");if(m==11&&w==4&&nth==4)out.push("🦃 Thanksgiving (US)");
+const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,n=h+l-7*Math.floor((a+11*h+22*l)/451)+114;
+if(m==Math.floor(n/31)&&day==n%31+1)out.push("🐣 Easter Sunday");
+const i=lunar(d,"islamic-umalqura"),ch=lunar(d,"chinese");
+if(i=="9-1")out.push("🌙 Ramadan begins (may vary)");if(i=="10-1")out.push("🌙 Eid al-Fitr (may vary)");if(i=="12-10")out.push("🐑 Eid al-Adha (may vary)");
+if(ch=="1-1")out.push("🧧 Lunar New Year");if(ch=="8-15")out.push("🥮 Mid-Autumn Festival");return out}
 
-const on=Object.assign({clock:true,calendar:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
-function apply(){$("time").hidden=$("date").hidden=!on.clock;$("msg").hidden=!on.messages;$("clock").hidden=!on.clock&&!on.messages;$("cal").hidden=!on.calendar;$("pad").hidden=!on.notes}
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const notes=JSON.parse(load("dated")||"{}");
+let sel=new Date(),view=new Date(sel.getFullYear(),sel.getMonth(),1);
+if(load("notes")&&!load("dated"))notes[key(sel)]=load("notes");
+function calendar(){const y=view.getFullYear(),m=view.getMonth(),len=new Date(y,m+1,0).getDate();
+$("month").textContent=`${view.toLocaleDateString("en-GB",{month:"long"})} ${ICONS[m]}`;
+let h=["Mo","Tu","We","Th","Fr","Sa","Su"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat((view.getDay()+6)%7);
+for(let i=1;i<=len;i++){const d=new Date(y,m,i),k=key(d);h+=`<button data-d="${i}" title="${y}" class="${k==key(new Date())?"today ":""}${k==key(sel)?"sel ":""}${notes[k]||events(d).length?"mark":""}">${i}</button>`}
+$("days").innerHTML=h}
+function choose(d){sel=d;view=new Date(d.getFullYear(),d.getMonth(),1);const k=key(d);
+$("when").value=k;$("notes").value=notes[k]||"";$("status").textContent="";
+$("picked").textContent=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const items=events(d);if(notes[k])items.push("📝 "+notes[k]);
+$("list").textContent="";for(const t of items.length?items:["No holidays or events on this day."]){const li=document.createElement("li");li.textContent=t;$("list").append(li)}
+calendar()}
+$("days").onclick=e=>{const n=e.target.dataset.d;if(n)choose(new Date(view.getFullYear(),view.getMonth(),+n))};
+$("when").onchange=e=>{if(e.target.value)choose(new Date(e.target.value+"T12:00"))};
+$("keep").onclick=()=>{const k=key(sel),v=$("notes").value.trim();if(v)notes[k]=v;else delete notes[k];const ok=save("dated",JSON.stringify(notes));choose(sel);$("status").textContent=ok?"Note saved":"Couldn’t save. Storage is full."};
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);calendar()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);calendar()};
+function tick(){const n=new Date();$("time").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+const M=["You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","You deserve good things.","Rest is part of the plan."];
+let q=new Date().getDate();const say=()=>$("msg").textContent=M[q++%M.length];$("msg").onclick=say;
+tick();choose(sel);say();setInterval(tick,1000);
+
+const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
+const BOX={calendar:"cal",events:"info",notes:"pad"};
+function apply(){$("time").hidden=$("date").hidden=!on.clock;$("msg").hidden=!on.messages;$("clock").hidden=!on.clock&&!on.messages;for(const k in BOX)$(BOX[k]).hidden=!on[k]}
 for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+k[0].toUpperCase()+k.slice(1));$("picks").append(l)}
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
