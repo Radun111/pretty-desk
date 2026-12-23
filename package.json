@@ -1,0 +1,16 @@
+{
+  "name": "pretty-desk",
+  "version": "1.0.0",
+  "description": "Aesthetic desktop widgets",
+  "author": "Pretty Desk",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "38.2.0", "electron-builder": "26.0.12" },
+  "build": {
+    "appId": "com.prettydesk.app",
+    "productName": "Pretty Desk",
+    "files": ["main.js", "web/**"],
+    "win": { "target": "nsis" },
+    "nsis": { "artifactName": "PrettyDesk-Setup.exe" }
+  }
+}

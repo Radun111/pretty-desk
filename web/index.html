@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd1dc;--card:#fff4f7cc;--ink:#7a2846;--accent:#e0527e}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font:14px Nunito,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 45%,var(--card),var(--bg) 60%) fixed;background-color:var(--bg)}
+body.photo{background:var(--img) center/cover fixed}
+.w{background:var(--card);border-radius:22px;padding:16px;backdrop-filter:blur(10px)}
+#side{position:fixed;top:20px;right:20px;width:280px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:14px}
+#clock{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center;background:var(--card);border-radius:50%;width:380px;height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font:400 92px "Bodoni Moda",serif;font-variant-numeric:tabular-nums}
+#msg{max-width:270px;margin-top:14px;cursor:pointer;background:none;border:0;color:inherit;font:italic 18px "Bodoni Moda",serif}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:500 18px "Bodoni Moda",serif}
+#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
+#days span{padding:4px 0;border-radius:50%}
+#days .today{background:var(--accent);color:var(--card);font-weight:700}
+textarea{width:100%;height:170px;resize:none;border:0;background:none;color:inherit;font:inherit;line-height:1.8}
+button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--accent);border-radius:99px;padding:7px 14px;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent)}
+#bar{position:fixed;left:20px;bottom:20px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 340px)}
+.desktop,.desktop.photo{background:transparent}.desktop .web{display:none}
+.web-only-hidden{display:none}
+@media(max-width:1000px){#side,#clock,#bar{position:static;transform:none;margin:20px auto;max-width:92%}#clock{width:340px;height:340px}#bar{justify-content:center}}
+</style></head><body>
+<main id="clock" class="hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></main>
+<aside id="side">
+<section class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
+<section class="w hit"><div class="head">My notes</div><textarea id="notes" placeholder="Write something for today"></textarea></section>
+</aside>
+<nav id="bar" class="hit">
+<span id="themes"></span>
+<label class="btn">Match my wallpaper<input id="file" type="file" accept="image/*" hidden></label>
+<a class="btn web" id="dl">Download for Windows</a>
+<button id="quit" hidden>Close widgets</button>
+</nav>
+<script>
+// Change this to your GitHub username and repository name
+const REPO="YOUR-USERNAME/pretty-desk";
+const $=id=>document.getElementById(id),root=document.documentElement;
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const desktop=navigator.userAgent.includes("Electron");
+if(desktop)document.body.classList.add("desktop");
+$("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Setup.exe`;
+
+const T={"Coquette pink":["#ffd1dc","#fff4f7cc","#7a2846","#e0527e"],"Cherry wine":["#4a0a17","#82172ccc","#ffe9ec","#ff9aaa"],"Matcha milk":["#cbdcb4","#f8f6e9cc","#35502c","#6f9150"],"Lavender night":["#211b3d","#3d3268cc","#f0eaff","#b9a2ff"]};
+const paint=c=>["bg","card","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
+for(const name in T){const b=document.createElement("button");b.textContent=name;b.style.cssText=`background:${T[name][0]};color:${T[name][2]};margin:0 4px 4px 0`;
+b.onclick=()=>{paint(T[name]);document.body.classList.remove("photo");save("colors",JSON.stringify(T[name]));save("photo","")};$("themes").append(b)}
+
+function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M==r?(g-b)/d%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,d?d/(1-Math.abs(M+m-1)):0,(M+m)/2]}
+function match(img){const c=document.createElement("canvas"),s=Math.min(1,1600/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
+const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));let light=0;
+for(let i=0;i<p.length;i+=4){const[h,s,l]=hsl(p[i],p[i+1],p[i+2]);light+=l;const k=bins[Math.floor(h/30)%12],w=s*(1-Math.abs(2*l-1));k.n+=w;k.h+=h*w;k.s+=s*w}
+const top=bins.sort((a,b)=>b.n-a.n)[0],h=top.n?top.h/top.n:0,s=top.n?Math.min(80,top.s/top.n*100):0,dark=light/1600<.5;
+const col=(l,a="")=>`hsl(${h} ${s}% ${l}%${a})`;
+const colors=dark?[col(14),col(22," / .82"),col(94),col(75)]:[col(85),col(96," / .82"),col(24),col(44)];
+const url=c.toDataURL("image/jpeg",.8);paint(colors);show(url);save("colors",JSON.stringify(colors));save("photo",url)}
+const show=url=>{root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo")};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>match(i);i.onerror=()=>alert("That file couldn't be opened. Try a JPG or PNG.");i.src=URL.createObjectURL(f)};
+if(load("colors"))paint(JSON.parse(load("colors")));
+if(load("photo"))show(load("photo"));
+
+function tick(){const n=new Date();$("time").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+let offset=0;
+function calendar(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+offset,1),len=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+$("month").textContent=d.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+let h=[..."MTWTFSS"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat((d.getDay()+6)%7);
+for(let i=1;i<=len;i++)h+=`<span class="${!offset&&i==n.getDate()?"today":""}">${i}</span>`;$("days").innerHTML=h}
+$("prev").onclick=()=>{offset--;calendar()};$("next").onclick=()=>{offset++;calendar()};
+const M=["You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","Be as kind to yourself as you are to others.","You deserve good things.","Rest is part of the plan.","Today has something lovely in it."];
+let m=new Date().getDate();const say=()=>$("msg").textContent=M[m++%M.length];$("msg").onclick=say;
+$("notes").value=load("notes")||"";$("notes").oninput=e=>save("notes",e.target.value);
+tick();calendar();say();let day=new Date().getDate();
+setInterval(()=>{tick();if(new Date().getDate()!=day){day=new Date().getDate();calendar();say()}},1000);
+
+if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
+// Clicks pass through to your desktop unless the mouse is over a widget
+addEventListener("mousemove",e=>ipcRenderer.send("through",!e.target.closest(".hit")))}
+</script></body></html>
