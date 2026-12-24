@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version --allow-same-version
       - run: npm run dist
-      - run: gh release create v1.0.${{ github.run_number }} dist/PrettyDesk-Setup.exe --title "Pretty Desk 1.0.${{ github.run_number }}" --notes "Windows installer"
+      - run: gh release create v1.0.${{ github.run_number }} dist/PrettyDesk-Setup.exe dist/PrettyDesk-Setup.exe.blockmap dist/latest.yml --title "Pretty Desk 1.0.${{ github.run_number }}" --notes "Windows update"
         env:
           GH_TOKEN: ${{ github.token }}
