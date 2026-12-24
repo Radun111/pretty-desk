@@ -35,7 +35,21 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 .editing .box{cursor:move;touch-action:none;user-select:none;outline:2px dashed var(--accent)}
 .editing .box::after{content:"◢";position:absolute;right:4px;bottom:2px;font-size:16px;color:var(--accent);cursor:nwse-resize}
 #affirm{position:relative}
+#welcome{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;padding:24px;text-align:center;color:#8a2848;background:radial-gradient(circle,#fff 1.5px,transparent 2.5px) 0 0/44px 44px,radial-gradient(circle at 50% 40%,#ff9fbc,#ffd3df 45%,#fff0f4)}
+#welcome div{margin:auto;max-width:540px;background:#ffffffc7;border:2px dashed #e58aa8;border-radius:36px;padding:28px 36px}
+#welcome img{width:130px;height:130px;border-radius:50%;border:5px solid #fff}
+#welcome h1{font:600 46px "Dancing Script",cursive;margin:8px 0}
+#welcome p{font-size:15px;line-height:1.7}
+#go{margin:18px 0 14px;padding:12px 40px;font-size:16px;background:#c23b68;border-color:#c23b68;color:#fff}
+#welcome small{display:block;font:italic 18px "Instrument Serif",serif}
 </style></head><body>
+<section id="welcome" class="hit" aria-label="Welcome" hidden><div>
+<img src="icons/icon-192.png" alt="Two cherries tied with a pink bow">
+<h1>Welcome to Pretty Desk 🎀</h1>
+<p>Your little corner of calm ✨<br>Choose your wallpaper, arrange your clock, calendar and notes, and make your desk feel like <i>you</i>.</p>
+<button id="go">Continue ♡</button>
+<small>by Raduni Thesanya</small>
+</div></section>
 <header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
 <section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
@@ -51,6 +65,7 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 <a class="btn web" id="dl">Download for Windows</a>
 <button id="reset">Reset layout</button>
 <button id="install" hidden>Install app</button>
+<button id="about">Welcome page</button>
 <button id="done">Save</button>
 <button id="quit" hidden>Close widgets</button>
 </nav>
@@ -128,6 +143,9 @@ for(const k in on){const l=document.createElement("label"),c=document.createElem
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
+$("welcome").hidden=!!load("welcomed");
+$("go").onclick=()=>{save("welcomed","1");$("welcome").hidden=true;editing(true)};
+$("about").onclick=()=>{$("welcome").hidden=false};
 $("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
 function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
 const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
