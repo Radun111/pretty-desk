@@ -84,6 +84,11 @@ body:not(.editing) #dl{display:none}
 .pick button[data-p=solid]::before{background:var(--ink)}.pick button[data-p=paper]::before{background:repeating-linear-gradient(#fff 0 4px,#e3b9c8 4px 5px);border-top:4px solid var(--accent)}
 .pick button[data-p=bubble]::before{border:2px dashed var(--accent);border-radius:10px}.pick button{border-radius:10px}
 @media(max-width:850px){#side2{position:static;width:auto;margin:12px}}
+#pics{flex:none;padding:7px;text-align:center}#pic{display:block;width:100%;border-radius:12px;object-position:50% 30%}#nopic{padding:30px 6px}
+#pics[data-s=plain]{padding:0}#pics[data-s=polaroid]{background:#fff;border-radius:4px;border-width:8px 8px 28px;box-shadow:0 6px 16px #0004}#pics[data-s=polaroid] #pic{border-radius:0}
+#thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#thumbs span{position:relative}#thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;display:block}
+#thumbs button{position:absolute;top:-4px;right:-4px;width:18px;height:18px;padding:0;font-size:10px}
+#every,#shape,#fit{width:100%;margin-top:5px;padding:5px;border-radius:8px;font:inherit}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -103,6 +108,7 @@ body:not(.editing) #dl{display:none}
 <section id="info" class="w hit"><h2 id="picked"></h2><ul id="list"></ul></section>
 <section id="pad" class="w hit"><h2>My notes</h2><input type="date" id="when" aria-label="Note date"><textarea id="notes" placeholder="Write your note"></textarea><button id="keep">Save note</button> <span id="status" role="status"></span></section>
 <button id="affirm" class="hit" title="Show another affirmation"></button>
+<section id="pics" class="w hit card" title="Click for the next picture"><img id="pic" alt="My picture" draggable="false" hidden><p id="nopic">Add your favourite pictures ♡</p></section>
 </aside>
 <button id="edit" class="hit">Edit my desk</button>
 <a class="btn web" id="dl">⬇ Download for Windows</a>
@@ -112,6 +118,11 @@ body:not(.editing) #dl{display:none}
 <div class="g"><h3>Colour theme</h3><div id="themes"></div><p>Or choose a ready-made colour set.</p></div>
 <div class="g"><h3>Font style</h3><div id="fonts"></div><p>Changes the lettering on every widget.</p></div>
 <div class="g"><h3>More</h3><button id="reset">Reset layout</button> <button id="about">Welcome page</button> <button id="install" hidden>Install app</button> <button id="quit" hidden>Close widgets</button><p>Drag a widget to move it, or its corner to resize.</p></div>
+<div class="g"><h3>Photo box</h3><label class="btn">Add pictures<input id="addpic" type="file" accept="image/*" multiple hidden></label>
+<div id="thumbs"></div><select id="every" aria-label="Change picture"><option value="1">Every minute</option><option value="15">Every 15 minutes</option><option value="60">Every hour</option><option value="1440">Every day</option></select>
+<select id="shape" aria-label="Box shape"><option value="120">Wide box</option><option value="270">Square box</option><option value="370">Tall box</option></select>
+<select id="fit" aria-label="Picture fit"><option value="cover">Fill the box</option><option value="contain">Show whole picture</option></select>
+<p id="picnote" role="status">Press ✕ on a picture to delete it.</p></div>
 <div class="g"><h3>Holidays</h3><select id="country" aria-label="Holiday country"></select><p>Pick your country’s public holidays.</p></div>
 <div class="g"><h3>Reminders</h3><label><input type="checkbox" id="remind"> Daily pop-up</label><p>Today’s holidays, note and tasks.</p></div>
 <div class="g"><h3>Backup</h3><button id="backup">Save backup</button> <label class="btn">Restore<input id="restore" type="file" accept=".json" hidden></label><p>Keeps notes, tasks and layout safe.</p></div>
@@ -190,10 +201,10 @@ const hour=()=>{const n=new Date();return Math.floor((n.getTime()-n.getTimezoneO
 let shown,skip=0;const say=()=>{shown=hour();$("affirm").textContent=M[(shown+skip)%M.length]};$("affirm").onclick=()=>{skip++;say()};
 tick();choose(sel);say();setInterval(tick,1000);
 
-const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true,todo:true,focus:true},JSON.parse(load("on")||"{}"));
-const BOX={calendar:"cal",events:"info",notes:"pad",todo:"todo",focus:"focus"};
+const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true,todo:true,focus:true,pics:true},JSON.parse(load("on")||"{}"));
+const BOX={calendar:"cal",events:"info",notes:"pad",todo:"todo",focus:"focus",pics:"pics"};
 function apply(){$("time").hidden=$("date").hidden=!on.clock;$("affirm").hidden=!on.messages;$("clock").hidden=!on.clock;for(const k in BOX)$(BOX[k]).hidden=!on[k]}
-for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+({messages:"Affirmations",todo:"To-do",focus:"Timer"}[k]||k[0].toUpperCase()+k.slice(1)));$("picks").append(l)}
+for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+({messages:"Affirmations",todo:"To-do",pics:"Photos",focus:"Timer"}[k]||k[0].toUpperCase()+k.slice(1)));$("picks").append(l)}
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
@@ -214,7 +225,7 @@ function follow(){try{const fs=require("fs"),m=String(fs.statSync(current()).mti
 if(desktop){follow();setInterval(follow,10000)}
 
 // Move widgets by dragging, resize from the bottom right corner
-const IDS=["clock","cal","info","pad","affirm","todo","focus"];
+const IDS=["clock","cal","info","pad","affirm","todo","focus","pics"];
 let layout=JSON.parse(load("layout")||"{}");
 function place(id){const e=$(id),p=layout[id];if(!p||innerWidth<=850)return;
 const x=Math.max(0,Math.min(p.x,innerWidth-60)),y=Math.max(0,Math.min(p.y,innerHeight-40));
@@ -231,7 +242,7 @@ IDS.forEach(place);
 // Designs and fonts
 function chooser(box,store,list,use){const set=v=>{use(v);save(store,v);[...box.children].forEach(b=>b.setAttribute("aria-pressed",b.value==v))};
 for(const[v,label]of list){const b=document.createElement("button");b.value=v;b.textContent=label;if(box.className=="pick"){b.dataset.p=v}b.onclick=()=>set(v);box.append(b)}set(load(store)||list[0][0])}
-for(const[id,list]of[["clock",[["box","Classic"],["plain","No box"],["pill","Pill"],["polaroid","Polaroid"],["stack","Stacked"]]],...["cal","todo","focus"].map(i=>[i,[["frost","Frosted"],["plain","No box"],["solid","Bold"],["paper","Paper"],["bubble","Bubbles"]]])]){
+for(const[id,list]of[["clock",[["box","Classic"],["plain","No box"],["pill","Pill"],["polaroid","Polaroid"],["stack","Stacked"]]],...["cal","todo","focus"].map(i=>[i,[["frost","Frosted"],["plain","No box"],["solid","Bold"],["paper","Paper"],["bubble","Bubbles"]]]),["pics",[["frost","Frosted"],["plain","No box"],["solid","Bold"],["polaroid","Polaroid"],["bubble","Bubbles"]]]]){
 const row=document.createElement("div");row.className="pick";$(id).append(row);chooser(row,id+"Style",list,v=>{$(id).dataset.s=v;tick()})}
 const FONTS={elegant:["Bodoni Moda","Dancing Script","Nunito","Instrument Serif"],script:["Dancing Script","Dancing Script","Quicksand","Dancing Script"],classic:["Instrument Serif","Instrument Serif","Nunito","Instrument Serif"],round:["Quicksand","Quicksand","Quicksand","Quicksand"],hand:["Caveat","Caveat","Quicksand","Caveat"]};
 chooser($("fonts"),"font",[["elegant","Elegant"],["script","Script"],["classic","Classic"],["round","Round"],["hand","Handwritten"]],v=>["tf","hf","body","af"].forEach((n,i)=>root.style.setProperty("--"+n,`"${FONTS[v][i]}"`)));
@@ -263,10 +274,26 @@ if(items.length&&Notification.permission=="granted"){new Notification("Pretty De
 $("remind").checked=load("remind")=="1";
 $("remind").onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!="granted")e.target.checked=false;save("remind",e.target.checked?"1":"");remind()};
 setTimeout(remind,4000);setInterval(remind,60000);
+// Photo box. Pictures are kept in IndexedDB, which holds far more than localStorage
+let pictures=[],jump=0;
+const db=new Promise((ok,no)=>{const q=indexedDB.open("pretty-desk",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>ok(q.result);q.onerror=no});
+async function store(list){const d=await db;return new Promise((ok,no)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(list,"pictures");t.oncomplete=ok;t.onerror=t.onabort=no})}
+const current_=()=>{const n=Date.now()-new Date().getTimezoneOffset()*60000;return(Math.floor(n/(60000*$("every").value))+jump)%pictures.length};
+function frame(){const has=pictures.length>0;$("pic").hidden=!has;$("nopic").hidden=has;if(has){const u=pictures[current_()];if($("pic").getAttribute("src")!==u)$("pic").src=u}}
+function thumbs(){$("thumbs").textContent="";pictures.forEach((u,i)=>{const d=document.createElement("span"),m=document.createElement("img"),x=document.createElement("button");m.src=u;m.alt=`Picture ${i+1}`;x.textContent="✕";x.title="Delete picture";
+x.onclick=async()=>{pictures.splice(i,1);await store(pictures);thumbs();frame()};d.append(m,x);$("thumbs").append(d)});frame()}
+$("addpic").onchange=async e=>{let failed=0;for(const f of e.target.files){if(pictures.length>=60){failed++;continue}try{const i=await createImageBitmap(f),z=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*z;c.height=i.height*z;c.getContext("2d").drawImage(i,0,0,c.width,c.height);pictures.push(c.toDataURL("image/jpeg",.85))}catch{failed++}}
+e.target.value="";try{await store(pictures);$("picnote").textContent=failed?`${failed} couldn’t be added (60 pictures at most).`:"Press ✕ on a picture to delete it."}catch{$("picnote").textContent="Couldn’t save. Your storage may be full."}thumbs()};
+for(const[id,start]of[["every","60"],["shape","120"],["fit","cover"]]){$(id).value=load(id)||start;$(id).onchange=()=>{save(id,$(id).value);look()}}
+function look(){$("pic").style.height=$("shape").value+"px";$("pic").style.objectFit=$("fit").value;frame()}
+$("pics").addEventListener("click",e=>{if(!document.body.classList.contains("editing")&&pictures.length){jump++;frame()}});
+db.then(d=>{const q=d.transaction("kv").objectStore("kv").get("pictures");q.onsuccess=()=>{pictures=q.result||[];thumbs()}});
+look();setInterval(frame,1000);
+
 // Backup and restore
-const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle"];
-$("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
-$("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
+const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit"];
+$("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);data.pictures=pictures;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
+$("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);if(Array.isArray(data.pictures))await store(data.pictures.filter(p=>typeof p=="string"&&p.startsWith("data:image/")));location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
 
 if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
 // Clicks pass through to your desktop unless the mouse is over a widget
