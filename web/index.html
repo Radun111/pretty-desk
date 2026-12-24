@@ -35,21 +35,28 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 .editing .box{cursor:move;touch-action:none;user-select:none;outline:2px dashed var(--accent)}
 .editing .box::after{content:"◢";position:absolute;right:4px;bottom:2px;font-size:16px;color:var(--accent);cursor:nwse-resize}
 #affirm{position:relative}
-#welcome{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;padding:24px;text-align:center;color:#8a2848;background:radial-gradient(circle,#fff 1.5px,transparent 2.5px) 0 0/44px 44px,radial-gradient(circle at 50% 40%,#ff9fbc,#ffd3df 45%,#fff0f4)}
-#welcome div{margin:auto;max-width:540px;background:#ffffffc7;border:2px dashed #e58aa8;border-radius:36px;padding:28px 36px}
-#welcome img{width:130px;height:130px;border-radius:50%;border:5px solid #fff}
-#welcome h1{font:600 46px "Dancing Script",cursive;margin:8px 0}
-#welcome p{font-size:15px;line-height:1.7}
-#go{margin:18px 0 14px;padding:12px 40px;font-size:16px;background:#c23b68;border-color:#c23b68;color:#fff}
-#welcome small{display:block;font:italic 18px "Instrument Serif",serif}
+#welcome{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;padding:28px;background:#d9708f;color:#b83e66;text-align:center}
+.frame{position:relative;flex:1;min-height:560px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:#f4b4c5}
+.frame small{margin-top:22px;font:600 34px "Dancing Script",cursive}
+.frame h1{font:500 clamp(48px,13.5vw,200px)/1.1 "Instrument Serif",serif;white-space:nowrap;letter-spacing:-.02em;color:#d05a7e}
+.frame img{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);height:min(56vh,440px);max-width:90%;object-fit:contain}
+.frame i{position:absolute;color:#fff;font-size:52px;font-style:normal}
+.frame footer{position:absolute;bottom:0;left:0;right:0;height:118px;background:#fbe3e9;padding-top:10px}
+.frame footer p{font:italic 19px "Instrument Serif",serif}
+#go{margin:6px;padding:9px 40px;font-size:16px;background:#b83e66;border-color:#b83e66;color:#fff}
+#by{position:absolute;right:16px;bottom:10px;font:italic 17px "Instrument Serif",serif}
+#x{position:fixed;top:0;right:0;z-index:30;border:0;border-radius:0;width:46px;height:30px;font-size:15px;background:#fff;color:#333}
+#x:hover{background:#e81123;color:#fff}
+.desktop.editing #side{top:38px}body:not(.editing):not(.welcoming) #x{display:none}
 </style></head><body>
-<section id="welcome" class="hit" aria-label="Welcome" hidden><div>
-<img src="icons/icon-192.png" alt="Two cherries tied with a pink bow">
-<h1>Welcome to Pretty Desk 🎀</h1>
-<p>Your little corner of calm ✨<br>Choose your wallpaper, arrange your clock, calendar and notes, and make your desk feel like <i>you</i>.</p>
-<button id="go">Continue ♡</button>
-<small>by Raduni Thesanya</small>
+<section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
+<small>Welcome to my cosy</small>
+<h1>Pretty Desk</h1>
+<i style="left:12%;top:48%">✦</i><i style="right:14%;top:42%">✦</i><i style="right:24%;top:62%;font-size:28px">✦</i>
+<img src="icons/girl.png" alt="Hand-drawn girl with long dark hair and a pink heart">
+<footer><p>Choose your wallpaper, arrange your widgets and make your desk feel like you ♡</p><button id="go">Continue ♡</button><span id="by">by Raduni Thesanya</span></footer>
 </div></section>
+<button id="x" class="hit" title="Close" aria-label="Close" hidden>✕</button>
 <header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
 <section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
@@ -143,9 +150,11 @@ for(const k in on){const l=document.createElement("label"),c=document.createElem
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
-$("welcome").hidden=!!load("welcomed");
-$("go").onclick=()=>{save("welcomed","1");$("welcome").hidden=true;editing(true)};
-$("about").onclick=()=>{$("welcome").hidden=false};
+const welcome=v=>{$("welcome").hidden=!v;document.body.classList[v?"add":"remove"]("welcoming")};
+welcome(!load("welcomed"));
+if(desktop){$("x").hidden=false;$("x").onclick=()=>window.close()}
+$("go").onclick=()=>{save("welcomed","1");welcome(false);editing(true)};
+$("about").onclick=()=>welcome(true);
 $("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
 function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
 const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
