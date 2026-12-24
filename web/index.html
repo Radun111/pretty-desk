@@ -89,6 +89,8 @@ body:not(.editing) #dl{display:none}
 #thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#thumbs span{position:relative}#thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;display:block}
 #thumbs button{position:absolute;top:-4px;right:-4px;width:18px;height:18px;padding:0;font-size:10px}
 #every,#shape,#fit{width:100%;margin-top:5px;padding:5px;border-radius:8px;font:inherit}
+#list{height:54px}#match{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#edit{left:50%;transform:translateX(-50%);opacity:.85}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -121,11 +123,13 @@ body:not(.editing) #dl{display:none}
 <div class="g"><h3>Photo box</h3><label class="btn">Add pictures<input id="addpic" type="file" accept="image/*" multiple hidden></label>
 <div id="thumbs"></div><select id="every" aria-label="Change picture"><option value="1">Every minute</option><option value="15">Every 15 minutes</option><option value="60">Every hour</option><option value="1440">Every day</option></select>
 <select id="shape" aria-label="Box shape"><option value="120">Wide box</option><option value="270">Square box</option><option value="370">Tall box</option></select>
-<select id="fit" aria-label="Picture fit"><option value="cover">Fill the box</option><option value="contain">Show whole picture</option></select>
+<select id="fit" aria-label="Picture fit"><option value="contain">Show whole picture</option><option value="cover">Fill the box</option></select>
 <p id="picnote" role="status">Press ✕ on a picture to delete it.</p></div>
 <div class="g"><h3>Holidays</h3><select id="country" aria-label="Holiday country"></select><p>Pick your country’s public holidays.</p></div>
 <div class="g"><h3>Reminders</h3><label><input type="checkbox" id="remind"> Daily pop-up</label><p>Today’s holidays, note and tasks.</p></div>
 <div class="g"><h3>Backup</h3><button id="backup">Save backup</button> <label class="btn">Restore<input id="restore" type="file" accept=".json" hidden></label><p>Keeps notes, tasks and layout safe.</p></div>
+<div class="g"><h3>Tidy desk</h3><label><input type="checkbox" id="auto"> Arrange neatly when I save</label> <button id="tidy">Arrange now</button>
+<div id="match"></div><p>Matching frames look calmer. Dragging a widget turns auto-arrange off.</p></div>
 <button id="done">Save my desk ♡</button>
 </nav>
 <script>
@@ -213,7 +217,7 @@ welcome(!load("welcomed"));
 if(desktop){$("x").hidden=false;$("x").onclick=()=>window.close()}
 $("go").onclick=()=>{save("welcomed","1");welcome(false);editing(true)};
 $("about").onclick=()=>welcome(true);
-$("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
+$("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper();tidy()};
 function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
 const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
 const ps=`Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int SystemParametersInfo(int a,int b,string c,int d);}'; [W]::SystemParametersInfo(20,0,$env:WP,3)`;
@@ -235,7 +239,7 @@ for(const id of IDS){const e=$(id);e.classList.add("box");e.addEventListener("po
 if(!document.body.classList.contains("editing")||innerWidth<=850)return;
 const t=ev.target.closest("button,input,textarea,ul");if(t&&t!==e)return;
 ev.preventDefault();freeze();const p=layout[id],b=e.getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY,o={...p},size=sx>b.right-28&&sy>b.bottom-28;
-const move=m=>{if(size)p.z=Math.max(.6,Math.min(2.2,o.z*(b.width+m.clientX-sx)/b.width));else{p.x=o.x+m.clientX-sx;p.y=o.y+m.clientY-sy}place(id)};
+const move=m=>{if($("auto").checked){$("auto").checked=false;save("auto","0")}if(size)p.z=Math.max(.6,Math.min(2.2,o.z*(b.width+m.clientX-sx)/b.width));else{p.x=o.x+m.clientX-sx;p.y=o.y+m.clientY-sy}place(id)};
 const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);save("layout",JSON.stringify(layout))};
 addEventListener("pointermove",move);addEventListener("pointerup",up)})}
 IDS.forEach(place);
@@ -284,14 +288,30 @@ function thumbs(){$("thumbs").textContent="";pictures.forEach((u,i)=>{const d=do
 x.onclick=async()=>{pictures.splice(i,1);await store(pictures);thumbs();frame()};d.append(m,x);$("thumbs").append(d)});frame()}
 $("addpic").onchange=async e=>{let failed=0;for(const f of e.target.files){if(pictures.length>=60){failed++;continue}try{const i=await createImageBitmap(f),z=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*z;c.height=i.height*z;c.getContext("2d").drawImage(i,0,0,c.width,c.height);pictures.push(c.toDataURL("image/jpeg",.85))}catch{failed++}}
 e.target.value="";try{await store(pictures);$("picnote").textContent=failed?`${failed} couldn’t be added (60 pictures at most).`:"Press ✕ on a picture to delete it."}catch{$("picnote").textContent="Couldn’t save. Your storage may be full."}thumbs()};
-for(const[id,start]of[["every","60"],["shape","120"],["fit","cover"]]){$(id).value=load(id)||start;$(id).onchange=()=>{save(id,$(id).value);look()}}
-function look(){$("pic").style.height=$("shape").value+"px";$("pic").style.objectFit=$("fit").value;frame()}
+for(const[id,start]of[["every","60"],["shape","120"],["fit","contain"]]){$(id).value=load(id)||start;$(id).onchange=()=>{save(id,$(id).value);look()}}
+function look(){const whole=$("fit").value=="contain";$("pic").style.height=whole?"auto":$("shape").value+"px";$("pic").style.maxHeight=$("shape").value+"px";$("pic").style.objectFit=$("fit").value;frame()}
 $("pics").addEventListener("click",e=>{if(!document.body.classList.contains("editing")&&pictures.length){jump++;frame()}});
 db.then(d=>{const q=d.transaction("kv").objectStore("kv").get("pictures");q.onsuccess=()=>{pictures=q.result||[];thumbs()}});
 look();setInterval(frame,1000);
 
+// Tidy: equal-width columns from the right, clock centred in the space left over
+function tidy(){if(innerWidth<=850||!$("auto").checked||document.body.classList.contains("editing"))return;
+const W=270,G=12,els=["cal","info","pad","affirm","todo","focus","pics"].map($).filter(e=>!e.hidden);
+for(const e of [...els,$("clock")]){e.removeAttribute("style")}look();
+const heights=els.map(e=>{Object.assign(e.style,{position:"fixed",width:W+"px"});return e.offsetHeight});
+let z=1,cols;for(;;z-=.05){const max=(innerHeight-28)/z;cols=[[]];let y=0;heights.forEach((h,i)=>{if(y&&y+h>max){cols.push([]);y=0}cols.at(-1).push(i);y+=h+G});if(cols.length<=2||z<=.75)break}
+layout={};cols.forEach((col,c)=>{let y=14;const x=innerWidth-(c+1)*(W*z+14);for(const i of col){layout[els[i].id]={x,y,w:W,z};y+=(heights[i]+G)*z}});
+const free=innerWidth-(els.length?cols.length*(W*z+14):0),cw=$("clock").dataset.s=="stack"?190:Math.min(380,free-200);
+layout.clock={x:Math.max(14,(free-cw)/2+40),y:14,w:cw,z:1};IDS.forEach(place);save("layout",JSON.stringify(layout))}
+let queued;const soon=()=>{clearTimeout(queued);queued=setTimeout(tidy,200)};
+$("auto").checked=load("auto")!="0";$("auto").onchange=e=>{save("auto",e.target.checked?"1":"0")};
+$("tidy").onclick=()=>{$("auto").checked=true;save("auto","1");save("on",JSON.stringify(on));save("saved","1");editing(false);tidy()};
+for(const[v,n]of [["frost","All frosted"],["plain","All no box"],["solid","All bold"],["bubble","All bubbles"]]){const b=document.createElement("button");b.textContent=n;
+b.onclick=()=>document.querySelectorAll(".pick button").forEach(x=>{if(x.value==(v=="frost"&&x.closest("#clock")?"box":v))x.click()});$("match").append(b)}
+const watch=new ResizeObserver(soon);IDS.forEach(id=>watch.observe($(id)));addEventListener("resize",soon);soon();
+
 // Backup and restore
-const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit"];
+const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit","auto"];
 $("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);data.pictures=pictures;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
 $("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);if(Array.isArray(data.pictures))await store(data.pictures.filter(p=>typeof p=="string"&&p.startsWith("data:image/")));location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
 
