@@ -1,16 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty Desk</title>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Instrument+Serif:ital@1&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffd1dc;--ink:#7a2846;--accent:#c23b68;--img:none;--blur:none}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{min-height:100vh;font:13px Nunito,sans-serif;color:var(--ink);background:var(--bg)}
-body.photo{background:var(--img) center/cover fixed}
-.desktop,.desktop.photo{background:transparent}.desktop.photo.editing{background:var(--img) center/cover}
-.w{background:linear-gradient(#ffffff9e,#ffffff9e),var(--blur) center/cover fixed,#ffffffc4;border:1px solid #fff;border-radius:16px;padding:12px}
+body.photo{background:var(--soft,var(--img)) center/cover fixed}
+.desktop,.desktop.photo{background:transparent}.desktop.photo.editing{background:var(--soft,var(--img)) center/cover}
+.w{background:linear-gradient(var(--tint,#ffffff9e),var(--tint,#ffffff9e)),var(--blur) center/cover fixed,#ffffffc4;border:1px solid #fff;border-radius:16px;padding:12px}
 #clock{position:fixed;top:14px;left:0;right:310px;margin:auto;width:430px;max-width:95%;text-align:center}
 h1{font:500 54px "Bodoni Moda",serif;line-height:1.1}
-#msg{border:0;background:none;font:italic 15px "Bodoni Moda",serif}
+#affirm{flex:none;min-height:84px;border:0;border-radius:16px;padding:12px;background:var(--ink);color:color-mix(in srgb,var(--bg) 30%,white);font:italic 26px/1.15 "Instrument Serif",serif}
 #side{position:fixed;top:14px;right:14px;width:290px;max-height:calc(100vh - 28px);overflow:auto;display:flex;flex-direction:column;gap:10px}
 .head{display:flex;justify-content:space-between;align-items:center}
 #month{font:600 30px "Dancing Script",cursive}
@@ -19,9 +19,9 @@ h1{font:500 54px "Bodoni Moda",serif;line-height:1.1}
 #days .mark:after{content:"♥";position:absolute;right:2px;top:-2px;font-size:8px;color:var(--accent)}
 #days .today{border:1px solid var(--accent)}#days .sel{background:var(--accent);color:#fff}#days .sel:after{color:#fff}
 h2{font:600 20px "Dancing Script",cursive}
-#list{list-style:none;padding:0;max-height:80px;overflow:auto;line-height:1.6}
+#list{list-style:none;padding:0;max-height:54px;overflow:auto;line-height:1.6}
 textarea,input[type=date]{width:100%;border:1px solid #0002;border-radius:8px;background:#fff9;color:inherit;font:inherit;padding:6px;margin:4px 0}
-textarea{height:64px;resize:none}
+textarea{height:40px;resize:none}
 button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;border:1px solid var(--accent);border-radius:99px;padding:5px 11px;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent)}
 #bar{position:fixed;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 340px)}
@@ -30,11 +30,12 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 #edit{position:fixed;left:14px;bottom:14px}.editing #edit,body:not(.editing) #bar{display:none}
 @media(max-width:850px){#clock,#side,#bar{position:static;margin:12px auto;max-width:95%;max-height:none}}
 </style></head><body>
-<header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p><button id="msg" title="Show another message"></button></header>
+<header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
 <section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
 <section id="info" class="w hit"><h2 id="picked"></h2><ul id="list"></ul></section>
 <section id="pad" class="w hit"><h2>My notes</h2><input type="date" id="when" aria-label="Note date"><textarea id="notes" placeholder="Write your note"></textarea><button id="keep">Save note</button> <span id="status" role="status"></span></section>
+<button id="affirm" class="hit" title="Show another affirmation"></button>
 </aside>
 <button id="edit" class="hit">Edit my desk</button>
 <nav id="bar" class="hit">
@@ -55,15 +56,19 @@ $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Set
 
 // Colours: background, text, accent
 const T={"Rose":["#ffd1dc","#7a2846","#c23b68"],"Cherry":["#5c1420","#6b1424","#a3243b"],"Matcha":["#cbdcb4","#35502c","#557536"],"Lavender":["#d9d0f5","#3d3268","#6d54b8"],"Navy":["#0b2650","#0b2650","#8a6a24"]};
-const paint=c=>["bg","ink","accent"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]));
+const paint=c=>["bg","ink","accent","tint"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]||"#ffffff9e"));
 for(const name in T){const b=document.createElement("button");b.textContent=name;b.onclick=()=>{paint(T[name]);save("theme",JSON.stringify(T[name]))};$("themes").append(b)}
-let photo="";
+let photo="",soft="";
 function show(url){photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo");
-const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(9px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
+const i=new Image();i.onload=()=>{const f=document.createElement("canvas");f.width=i.width;f.height=i.height;const g=f.getContext("2d");g.filter=`blur(${Math.max(3,i.width/380)}px)`;g.drawImage(i,-12,-12,i.width+24,i.height+24);soft=f.toDataURL("image/jpeg",.9);root.style.setProperty("--soft",`url(${soft})`);
+const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(12px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
 function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-const t=document.createElement("canvas");t.width=t.height=1;const x=t.getContext("2d");x.drawImage(img,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;
-const M=Math.max(r,g,b),d=M-Math.min(r,g,b);const h=!d?0:(60*(M==r?(g-b)/d:M==g?(b-r)/d+2:(r-g)/d+4)+360)%360;
-const col=l=>`hsl(${h} ${d?55:0}% ${l}%)`,colors=[col(80),col(20),col(38)],url=c.toDataURL("image/jpeg",.92);
+const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
+const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));
+for(let i=0;i<p.length;i+=4){const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(d<.08)continue;
+const h=(60*(M==r?(g-b)/d:M==g?(b-r)/d+2:(r-g)/d+4)+360)%360,k=bins[Math.floor(h/30)%12];k.n+=d;k.h+=h*d;k.s+=d/(1-Math.abs(M+m-1))*d}
+const top=bins.sort((a,b)=>b.n-a.n)[0],h=top.n?top.h/top.n:0,sat=top.n?Math.min(75,100*top.s/top.n):0;
+const col=(l,a=1)=>`hsl(${h} ${sat}% ${l}% / ${a})`,colors=[col(80),col(18),col(36),col(92,.68)],url=c.toDataURL("image/jpeg",.92);
 paint(colors);show(url);save("theme",JSON.stringify(colors));save("photo",url)}
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>match(i);i.onerror=()=>alert("That file couldn't be opened. Try a JPG or PNG.");i.src=URL.createObjectURL(f)};
 if(load("theme"))paint(JSON.parse(load("theme")));
@@ -79,8 +84,12 @@ const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b
 if(m==Math.floor(n/31)&&day==n%31+1)out.push("🐣 Easter Sunday");
 const i=lunar(d,"islamic-umalqura"),ch=lunar(d,"chinese");
 if(i=="9-1")out.push("🌙 Ramadan begins (may vary)");if(i=="10-1")out.push("🌙 Eid al-Fitr (may vary)");if(i=="12-10")out.push("🐑 Eid al-Adha (may vary)");
-if(ch=="1-1")out.push("🧧 Lunar New Year");if(ch=="8-15")out.push("🥮 Mid-Autumn Festival");return out}
+if(ch=="1-1")out.push("🧧 Lunar New Year");if(ch=="8-15")out.push("🥮 Mid-Autumn Festival");
+const own=SL[key(d)];if(!own)return y==2027?out.filter(t=>!t.includes("Eid")):out;
+return["🇱🇰 "+own,...out.filter(t=>!/Eid|Christmas Day|Workers/.test(t))]}
 
+const SL={"2026-12-23":"Unduvap Full Moon Poya","2026-12-25":"Christmas Day"};
+"01-15 Tamil Thai Pongal|01-22 Duruthu Full Moon Poya|02-04 Independence Day|02-20 Navam Full Moon Poya|03-06 Maha Sivarathri|03-10 Eid-ul-Fitr (may change)|03-22 Medin Full Moon Poya|03-26 Good Friday|04-13 Day before Sinhala & Tamil New Year|04-14 Sinhala & Tamil New Year|04-20 Bak Full Moon Poya|05-01 May Day|05-17 Eid-ul-Adha (may change)|05-19 Vesak Full Moon Poya|05-20 Day after Vesak Poya|06-18 Poson Full Moon Poya|07-18 Esala Full Moon Poya|08-15 Milad-un-Nabi (may change)|08-16 Nikini Full Moon Poya|09-15 Binara Full Moon Poya|10-15 Vap Full Moon Poya|10-28 Deepavali|11-13 Il Full Moon Poya|12-13 Unduvap Full Moon Poya|12-25 Christmas Day".split("|").forEach(t=>SL["2027-"+t.slice(0,5)]=t.slice(6));
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const notes=JSON.parse(load("dated")||"{}");
 let sel=new Date(),view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -101,22 +110,27 @@ $("when").onchange=e=>{if(e.target.value)choose(new Date(e.target.value+"T12:00"
 $("keep").onclick=()=>{const k=key(sel),v=$("notes").value.trim();if(v)notes[k]=v;else delete notes[k];const ok=save("dated",JSON.stringify(notes));choose(sel);$("status").textContent=ok?"Note saved":"Couldn’t save. Storage is full."};
 $("prev").onclick=()=>{view.setMonth(view.getMonth()-1);calendar()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);calendar()};
 function tick(){const n=new Date();$("time").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-const M=["You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","You deserve good things.","Rest is part of the plan."];
-let q=new Date().getDate();const say=()=>$("msg").textContent=M[q++%M.length];$("msg").onclick=say;
+const M=["The universe is on my side.","Everything I want, wants me more.","You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","You deserve good things.","Rest is part of the plan."];
+let q=new Date().getDate();const say=()=>$("affirm").textContent=M[q++%M.length];$("affirm").onclick=say;
 tick();choose(sel);say();setInterval(tick,1000);
 
 const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
 const BOX={calendar:"cal",events:"info",notes:"pad"};
-function apply(){$("time").hidden=$("date").hidden=!on.clock;$("msg").hidden=!on.messages;$("clock").hidden=!on.clock&&!on.messages;for(const k in BOX)$(BOX[k]).hidden=!on[k]}
-for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+k[0].toUpperCase()+k.slice(1));$("picks").append(l)}
+function apply(){$("time").hidden=$("date").hidden=!on.clock;$("affirm").hidden=!on.messages;$("clock").hidden=!on.clock;for(const k in BOX)$(BOX[k]).hidden=!on[k]}
+for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+(k=="messages"?"Affirmations":k[0].toUpperCase()+k.slice(1)));$("picks").append(l)}
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
 $("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
 function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
-const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
+const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,(soft||photo).split(",")[1],"base64");
 const ps=`Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int SystemParametersInfo(int a,int b,string c,int d);}'; [W]::SystemParametersInfo(20,0,$env:WP,3)`;
-require("child_process").execFile("powershell",["-NoProfile","-EncodedCommand",Buffer.from(ps,"utf16le").toString("base64")],{env:{...process.env,WP:file}},e=>{if(e)alert("Windows couldn't change the wallpaper. Set it in Settings, under Personalisation.")})}
+require("child_process").execFile("powershell",["-NoProfile","-EncodedCommand",Buffer.from(ps,"utf16le").toString("base64")],{env:{...process.env,WP:file}},e=>{try{save("seen",String(fs.statSync(current()).mtimeMs))}catch{}if(e)alert("Windows couldn't change the wallpaper. Set it in Settings, under Personalisation.")})}
+
+// Desktop app: follow the Windows wallpaper and recolour when it changes
+function current(){return require("path").join(process.env.APPDATA,"Microsoft","Windows","Themes","TranscodedWallpaper")}
+function follow(){try{const fs=require("fs"),m=String(fs.statSync(current()).mtimeMs);if(m==load("seen"))return;const i=new Image();i.onload=()=>{match(i);save("seen",m)};i.src="data:image/jpeg;base64,"+fs.readFileSync(current(),"base64")}catch{}}
+if(desktop){follow();setInterval(follow,10000)}
 
 if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
 // Clicks pass through to your desktop unless the mouse is over a widget
