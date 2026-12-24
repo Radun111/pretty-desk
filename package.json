@@ -10,7 +10,7 @@
     "appId": "com.prettydesk.app",
     "productName": "Pretty Desk",
     "files": ["main.js", "web/**"],
-    "win": { "target": "nsis" },
+    "win": { "target": "nsis", "icon": "web/icons/icon-512.png" },
     "nsis": { "artifactName": "PrettyDesk-Setup.exe" }
   }
 }

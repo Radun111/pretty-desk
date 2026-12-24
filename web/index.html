@@ -1,12 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty Desk</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd1dc">
+<link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Instrument+Serif:ital@1&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffd1dc;--ink:#7a2846;--accent:#c23b68;--img:none;--blur:none}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{min-height:100vh;font:13px Nunito,sans-serif;color:var(--ink);background:var(--bg)}
-body.photo{background:var(--soft,var(--img)) center/cover fixed}
-.desktop,.desktop.photo{background:transparent}.desktop.photo.editing{background:var(--soft,var(--img)) center/cover}
+body.photo{background:var(--img) center/cover fixed}
+.desktop,.desktop.photo{background:transparent}.desktop.photo.editing{background:var(--img) center/cover}
 .w{background:linear-gradient(var(--tint,#ffffff9e),var(--tint,#ffffff9e)),var(--blur) center/cover fixed,#ffffffc4;border:1px solid #fff;border-radius:16px;padding:12px}
 #clock{position:fixed;top:14px;left:0;right:310px;margin:auto;width:430px;max-width:95%;text-align:center}
 h1{font:500 54px "Bodoni Moda",serif;line-height:1.1}
@@ -29,6 +31,10 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 #picks label{display:inline-block;margin-right:6px;background:#fffc;border-radius:99px;padding:5px 9px}
 #edit{position:fixed;left:14px;bottom:14px}.editing #edit,body:not(.editing) #bar{display:none}
 @media(max-width:850px){#clock,#side,#bar{position:static;margin:12px auto;max-width:95%;max-height:none}}
+.w{position:relative}
+.editing .box{cursor:move;touch-action:none;user-select:none;outline:2px dashed var(--accent)}
+.editing .box::after{content:"◢";position:absolute;right:4px;bottom:2px;font-size:16px;color:var(--accent);cursor:nwse-resize}
+#affirm{position:relative}
 </style></head><body>
 <header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
@@ -43,6 +49,8 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 <span id="themes"></span>
 <label class="btn">Upload wallpaper<input id="file" type="file" accept="image/*" hidden></label>
 <a class="btn web" id="dl">Download for Windows</a>
+<button id="reset">Reset layout</button>
+<button id="install" hidden>Install app</button>
 <button id="done">Save</button>
 <button id="quit" hidden>Close widgets</button>
 </nav>
@@ -58,10 +66,9 @@ $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Set
 const T={"Rose":["#ffd1dc","#7a2846","#c23b68"],"Cherry":["#5c1420","#6b1424","#a3243b"],"Matcha":["#cbdcb4","#35502c","#557536"],"Lavender":["#d9d0f5","#3d3268","#6d54b8"],"Navy":["#0b2650","#0b2650","#8a6a24"]};
 const paint=c=>["bg","ink","accent","tint"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]||"#ffffff9e"));
 for(const name in T){const b=document.createElement("button");b.textContent=name;b.onclick=()=>{paint(T[name]);save("theme",JSON.stringify(T[name]))};$("themes").append(b)}
-let photo="",soft="";
+let photo="";
 function show(url){photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo");
-const i=new Image();i.onload=()=>{const f=document.createElement("canvas");f.width=i.width;f.height=i.height;const g=f.getContext("2d");g.filter=`blur(${Math.max(3,i.width/380)}px)`;g.drawImage(i,-12,-12,i.width+24,i.height+24);soft=f.toDataURL("image/jpeg",.9);root.style.setProperty("--soft",`url(${soft})`);
-const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(12px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
+const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(12px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
 function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
 const t=document.createElement("canvas");t.width=t.height=40;const x=t.getContext("2d");x.drawImage(img,0,0,40,40);const p=x.getImageData(0,0,40,40).data;
 const bins=Array.from({length:12},()=>({n:0,h:0,s:0}));
@@ -123,7 +130,7 @@ apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
 $("done").onclick=()=>{save("on",JSON.stringify(on));save("saved","1");editing(false);if(desktop&&photo)setWallpaper()};
 function setWallpaper(){const fs=require("fs"),path=require("path"),os=require("os");
-const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,(soft||photo).split(",")[1],"base64");
+const file=path.join(os.homedir(),"pretty-desk-wallpaper.jpg");fs.writeFileSync(file,photo.split(",")[1],"base64");
 const ps=`Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int SystemParametersInfo(int a,int b,string c,int d);}'; [W]::SystemParametersInfo(20,0,$env:WP,3)`;
 require("child_process").execFile("powershell",["-NoProfile","-EncodedCommand",Buffer.from(ps,"utf16le").toString("base64")],{env:{...process.env,WP:file}},e=>{try{save("seen",String(fs.statSync(current()).mtimeMs))}catch{}if(e)alert("Windows couldn't change the wallpaper. Set it in Settings, under Personalisation.")})}
 
@@ -131,6 +138,26 @@ require("child_process").execFile("powershell",["-NoProfile","-EncodedCommand",B
 function current(){return require("path").join(process.env.APPDATA,"Microsoft","Windows","Themes","TranscodedWallpaper")}
 function follow(){try{const fs=require("fs"),m=String(fs.statSync(current()).mtimeMs);if(m==load("seen"))return;const i=new Image();i.onload=()=>{match(i);save("seen",m)};i.src="data:image/jpeg;base64,"+fs.readFileSync(current(),"base64")}catch{}}
 if(desktop){follow();setInterval(follow,10000)}
+
+// Move widgets by dragging, resize from the bottom right corner
+const IDS=["clock","cal","info","pad","affirm"];
+let layout=JSON.parse(load("layout")||"{}");
+function place(id){const e=$(id),p=layout[id];if(!p||innerWidth<=850)return;
+const x=Math.max(0,Math.min(p.x,innerWidth-60)),y=Math.max(0,Math.min(p.y,innerHeight-40));
+Object.assign(e.style,{position:"fixed",margin:"0",right:"auto",zoom:p.z,width:p.w+"px",left:x/p.z+"px",top:y/p.z+"px"})}
+function freeze(){for(const id of IDS){const e=$(id);if(layout[id]||e.hidden)continue;const b=e.getBoundingClientRect();layout[id]={x:b.left,y:b.top,w:e.offsetWidth,z:1}}IDS.forEach(place)}
+for(const id of IDS){const e=$(id);e.classList.add("box");e.addEventListener("pointerdown",ev=>{
+if(!document.body.classList.contains("editing")||innerWidth<=850)return;
+const t=ev.target.closest("button,input,textarea,ul");if(t&&t!==e)return;
+ev.preventDefault();freeze();const p=layout[id],b=e.getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY,o={...p},size=sx>b.right-28&&sy>b.bottom-28;
+const move=m=>{if(size)p.z=Math.max(.6,Math.min(2.2,o.z*(b.width+m.clientX-sx)/b.width));else{p.x=o.x+m.clientX-sx;p.y=o.y+m.clientY-sy}place(id)};
+const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);save("layout",JSON.stringify(layout))};
+addEventListener("pointermove",move);addEventListener("pointerup",up)})}
+IDS.forEach(place);
+$("reset").onclick=()=>{layout={};save("layout","{}");for(const id of IDS)$(id).removeAttribute("style");apply()};
+// Install as an app (website only)
+if(!desktop&&location.protocol.startsWith("http")&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();$("install").hidden=false;$("install").onclick=()=>{ev.prompt();$("install").hidden=true}})}
 
 if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
 // Clicks pass through to your desktop unless the mouse is over a widget
