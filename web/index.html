@@ -91,6 +91,11 @@ body:not(.editing) #dl{display:none}
 #every,#shape,#fit{width:100%;margin-top:5px;padding:5px;border-radius:8px;font:inherit}
 #list{height:54px}#match{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #edit{left:50%;transform:translateX(-50%);opacity:.85}
+.mac .box:is(#clock,#cal,#info,#pad,#affirm,#todo,#focus,#pics){background:linear-gradient(#ffffff26,#ffffff14),linear-gradient(#0000002e,#0000002e),var(--blur) center/cover fixed!important;color:#fff!important;border:1px solid #ffffff66!important;border-radius:24px!important;box-shadow:inset 0 1px 0 #ffffff55,0 8px 24px #0003;text-shadow:0 1px 3px #0008!important}
+.mac .box,.mac .box :is(#time,#month,h2,#left,#affirm){font-family:-apple-system,"Segoe UI",sans-serif}.mac .box#affirm{font-family:-apple-system,"Segoe UI",sans-serif!important;font-style:normal;font-size:18px}
+.mac .box button:not(#affirm){background:#ffffff26!important;color:#fff;border-color:#ffffff55}
+.mac .box :is(input,textarea){background:#ffffff26!important;color:#fff!important;color-scheme:dark}.mac .box ::placeholder{color:#fffc}
+.mac #days button{background:none!important;border-color:transparent}.mac .box #days button.sel{background:#ffffffe6!important;color:#222!important;text-shadow:none}.mac #days .mark:after{color:#fff}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -117,7 +122,7 @@ body:not(.editing) #dl{display:none}
 <nav id="bar" class="hit" aria-label="Desk settings">
 <div class="g"><h3>Widgets</h3><div id="picks"></div><p>Tick what you want on your desk.</p></div>
 <div class="g"><h3>Wallpaper</h3><label class="btn">Upload wallpaper<input id="file" type="file" accept="image/*" hidden></label><p>Colours match your picture automatically.</p></div>
-<div class="g"><h3>Colour theme</h3><div id="themes"></div><p>Or choose a ready-made colour set.</p></div>
+<div class="g"><h3>Colour theme</h3><div id="themes"></div><button id="mac">🫧 Apple Glass</button><p>Or choose a ready-made look.</p></div>
 <div class="g"><h3>Font style</h3><div id="fonts"></div><p>Changes the lettering on every widget.</p></div>
 <div class="g"><h3>More</h3><button id="reset">Reset layout</button> <button id="about">Welcome page</button> <button id="install" hidden>Install app</button> <button id="quit" hidden>Close widgets</button><p>Drag a widget to move it, or its corner to resize.</p></div>
 <div class="g"><h3>Photo box</h3><label class="btn">Add pictures<input id="addpic" type="file" accept="image/*" multiple hidden></label>
@@ -143,8 +148,9 @@ $("dl").href=`https://github.com/${REPO}/releases/latest/download/PrettyDesk-Set
 // Colours: background, text, accent
 const T={"Rose":["#ffd1dc","#7a2846","#c23b68"],"Cherry":["#5c1420","#6b1424","#a3243b"],"Matcha":["#cbdcb4","#35502c","#557536"],"Lavender":["#d9d0f5","#3d3268","#6d54b8"],"Navy":["#0b2650","#0b2650","#8a6a24"]};
 const paint=c=>["bg","ink","accent","tint"].forEach((n,i)=>root.style.setProperty("--"+n,c[i]||"#ffffff9e"));
-for(const name in T){const b=document.createElement("button");b.textContent=name;b.onclick=()=>{paint(T[name]);save("theme",JSON.stringify(T[name]))};$("themes").append(b)}
+for(const name in T){const b=document.createElement("button");b.textContent=name;b.onclick=()=>{skin("");paint(T[name]);save("theme",JSON.stringify(T[name]))};$("themes").append(b)}
 let photo="";
+function skin(v){document.body.classList[v?"add":"remove"]("mac");save("skin",v)}
 function show(url){photo=url;root.style.setProperty("--img",`url(${url})`);document.body.classList.add("photo");
 const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=640;c.height=640*i.height/i.width;const x=c.getContext("2d");x.filter="blur(12px)";x.drawImage(i,-16,-16,c.width+32,c.height+32);root.style.setProperty("--blur",`url(${c.toDataURL("image/jpeg",.8)})`)};i.src=url}
 function match(img){const c=document.createElement("canvas"),z=Math.min(1,2560/img.width);c.width=img.width*z;c.height=img.height*z;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
@@ -158,6 +164,8 @@ paint(colors);show(url);save("theme",JSON.stringify(colors));save("photo",url)}
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>match(i);i.onerror=()=>alert("That file couldn't be opened. Try a JPG or PNG.");i.src=URL.createObjectURL(f)};
 if(load("theme"))paint(JSON.parse(load("theme")));
 if(load("photo"))show(load("photo"));
+skin(load("skin")||"");
+$("mac").onclick=()=>skin("mac");
 
 const ICONS=["❄️⛄","💝🌹","🌷🍀","🐰🌧️","🌸🦋","🍓🐚","🍉🏖️","🌻🍦","🍂📚","🎃👻","🍁🧸","🎄🎁"];
 const FIXED={"1-1":"🎉 New Year’s Day","2-14":"💝 Valentine’s Day","3-8":"💐 International Women’s Day","3-21":"📜 World Poetry Day","3-22":"💧 World Water Day","4-7":"🩺 World Health Day","4-22":"🌍 Earth Day","4-23":"📚 World Book Day","5-1":"🛠️ International Workers’ Day","6-5":"🌿 World Environment Day","6-8":"🌊 World Oceans Day","6-21":"🧘 International Yoga Day","7-30":"🤝 Friendship Day (UN)","8-12":"🌟 International Youth Day","9-21":"🕊️ International Day of Peace","9-27":"✈️ World Tourism Day","10-1":"☕ International Coffee Day","10-5":"🍎 World Teachers’ Day","10-10":"💚 World Mental Health Day","10-31":"🎃 Halloween","11-13":"💛 World Kindness Day","11-20":"🧒 World Children’s Day","12-10":"⚖️ Human Rights Day","12-24":"🌟 Christmas Eve","12-25":"🎄 Christmas Day","12-31":"🥂 New Year’s Eve"};
@@ -311,7 +319,7 @@ b.onclick=()=>document.querySelectorAll(".pick button").forEach(x=>{if(x.value==
 const watch=new ResizeObserver(soon);IDS.forEach(id=>watch.observe($(id)));addEventListener("resize",soon);soon();
 
 // Backup and restore
-const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit","auto"];
+const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit","auto","skin"];
 $("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);data.pictures=pictures;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
 $("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);if(Array.isArray(data.pictures))await store(data.pictures.filter(p=>typeof p=="string"&&p.startsWith("data:image/")));location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
 
