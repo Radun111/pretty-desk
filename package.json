@@ -4,13 +4,35 @@
   "description": "Aesthetic desktop widgets",
   "author": "Pretty Desk",
   "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
-  "devDependencies": { "electron": "38.2.0", "electron-builder": "26.0.12" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12"
+  },
   "build": {
     "appId": "com.prettydesk.app",
     "productName": "Pretty Desk",
-    "files": ["main.js", "web/**"],
-    "win": { "target": "nsis", "icon": "web/icons/icon-512.png" },
-    "nsis": { "artifactName": "PrettyDesk-Setup.exe" }
+    "files": [
+      "main.js",
+      "web/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "web/icons/icon-512.png"
+    },
+    "nsis": {
+      "artifactName": "PrettyDesk-Setup.exe"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Radun111",
+      "repo": "pretty-desk"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.6.2"
   }
 }
