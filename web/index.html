@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty Desk</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd1dc">
 <link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Instrument+Serif:ital@1&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Dancing+Script:wght@600&family=Instrument+Serif:ital@1&family=Caveat:wght@600&family=Quicksand:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffd1dc;--ink:#7a2846;--accent:#c23b68;--img:none;--blur:none}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
@@ -15,7 +15,7 @@ h1{font:500 54px "Bodoni Moda",serif;line-height:1.1}
 #affirm{flex:none;min-height:84px;border:0;border-radius:16px;padding:12px;background:var(--ink);color:color-mix(in srgb,var(--bg) 30%,white);font:italic 26px/1.15 "Instrument Serif",serif}
 #side{position:fixed;top:14px;right:14px;width:290px;max-height:calc(100vh - 28px);overflow:auto;display:flex;flex-direction:column;gap:10px}
 .head{display:flex;justify-content:space-between;align-items:center}
-#month{font:600 30px "Dancing Script",cursive}
+#month{font:600 24px "Dancing Script",cursive;white-space:nowrap}
 #days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
 #days button{border:0;background:none;padding:3px 0;border-radius:9px;position:relative}
 #days .mark:after{content:"♥";position:absolute;right:2px;top:-2px;font-size:8px;color:var(--accent)}
@@ -48,6 +48,31 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 #x{position:fixed;top:0;right:0;z-index:30;border:0;border-radius:0;width:46px;height:30px;font-size:15px;background:#fff;color:#333}
 #x:hover{background:#e81123;color:#fff}
 .desktop.editing #side{top:38px}body:not(.editing):not(.welcoming) #x{display:none}
+body{font-family:var(--body,Nunito),sans-serif}button,.btn{font-family:var(--body,Nunito),sans-serif}
+#time{font-family:var(--tf,"Bodoni Moda"),serif;white-space:pre}
+#month,#side h2{font-family:var(--hf,"Dancing Script"),cursive}
+#affirm{font-family:var(--af,"Instrument Serif"),serif}
+.pick{display:none;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}.editing .pick{display:flex}
+.pick button{font-size:11px;padding:2px 8px}.pick button[aria-pressed=true]{background:var(--accent);color:#fff}
+#clock .pick{position:absolute;top:100%;left:0;right:0}
+#clock[data-s=plain],#cal[data-s=plain]{background:none;border-color:transparent;text-shadow:0 0 8px #fff,0 0 3px #fff}
+#clock[data-s=pill]{background:var(--accent);color:#fff;border-radius:99px;border:4px solid #fff}
+#clock[data-s=polaroid]{background:#fff;border-radius:4px;border-width:10px 10px 30px;transform-origin:top;box-shadow:0 6px 18px #0004}
+#clock[data-s=stack]{width:190px;border-radius:90px 90px 24px 24px}#clock[data-s=stack] h1{font-size:76px;line-height:.95;padding-top:14px}
+#cal[data-s=solid]{background:var(--ink);color:#fff;border-color:var(--ink)}#cal[data-s=solid] #days button{color:#fff}
+#cal[data-s=paper]{background:repeating-linear-gradient(#fffdf7 0 26px,#e9d9e0 26px 27px);border-radius:4px;border-top:14px solid var(--accent)}
+#cal[data-s=bubble]{background:#fff0f5ee;border:3px dashed var(--accent);border-radius:34px}
+#cal[data-s=bubble] #days button{border-radius:50%;background:#fff;aspect-ratio:1}#cal[data-s=bubble] #days .sel{background:var(--accent)}
+#fonts{display:flex;flex-wrap:wrap;gap:4px}#fonts button[aria-pressed=true]{background:var(--accent);color:#fff}
+#bar{top:64px;left:14px;bottom:14px;width:282px;max-width:none;flex-direction:column;flex-wrap:nowrap;overflow:auto;gap:8px}
+.g{flex:none;background:#fffffff0;border-radius:14px;padding:10px 12px}.g h3{font-size:13px;margin-bottom:7px}
+.g p{font-size:11px;opacity:.8;margin-top:6px}
+#picks,#themes,#fonts{display:flex;flex-wrap:wrap;gap:5px}
+#picks label,#themes button{margin:0;border:1px solid #0001}.g .btn{display:inline-block}
+#done{position:sticky;bottom:0;flex:none;padding:10px;font-size:15px;background:var(--accent);color:#fff}
+#dl{position:fixed;top:14px;left:14px;width:282px;text-align:center;padding:10px;font-size:15px;background:#b83e66;border:2px solid #fff;color:#fff;box-shadow:0 4px 14px #b83e6680}
+body:not(.editing) #dl{display:none}
+@media(max-width:850px){#bar,#dl{position:static;display:flex;justify-content:center;width:auto;margin:12px}}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -65,16 +90,14 @@ button,.btn{font:700 13px Nunito,sans-serif;color:var(--ink);background:#fffc;bo
 <button id="affirm" class="hit" title="Show another affirmation"></button>
 </aside>
 <button id="edit" class="hit">Edit my desk</button>
-<nav id="bar" class="hit">
-<span id="picks"></span>
-<span id="themes"></span>
-<label class="btn">Upload wallpaper<input id="file" type="file" accept="image/*" hidden></label>
-<a class="btn web" id="dl">Download for Windows</a>
-<button id="reset">Reset layout</button>
-<button id="install" hidden>Install app</button>
-<button id="about">Welcome page</button>
-<button id="done">Save</button>
-<button id="quit" hidden>Close widgets</button>
+<a class="btn web" id="dl">⬇ Download for Windows</a>
+<nav id="bar" class="hit" aria-label="Desk settings">
+<div class="g"><h3>Widgets</h3><div id="picks"></div><p>Tick what you want on your desk.</p></div>
+<div class="g"><h3>Wallpaper</h3><label class="btn">Upload wallpaper<input id="file" type="file" accept="image/*" hidden></label><p>Colours match your picture automatically.</p></div>
+<div class="g"><h3>Colour theme</h3><div id="themes"></div><p>Or choose a ready-made colour set.</p></div>
+<div class="g"><h3>Font style</h3><div id="fonts"></div><p>Changes the lettering on every widget.</p></div>
+<div class="g"><h3>More</h3><button id="reset">Reset layout</button> <button id="about">Welcome page</button> <button id="install" hidden>Install app</button> <button id="quit" hidden>Close widgets</button><p>Drag a widget to move it, or its corner to resize.</p></div>
+<button id="done">Save my desk ♡</button>
 </nav>
 <script>
 const REPO="Radun111/pretty-desk";
@@ -138,9 +161,10 @@ $("days").onclick=e=>{const n=e.target.dataset.d;if(n)choose(new Date(view.getFu
 $("when").onchange=e=>{if(e.target.value)choose(new Date(e.target.value+"T12:00"))};
 $("keep").onclick=()=>{const k=key(sel),v=$("notes").value.trim();if(v)notes[k]=v;else delete notes[k];const ok=save("dated",JSON.stringify(notes));choose(sel);$("status").textContent=ok?"Note saved":"Couldn’t save. Storage is full."};
 $("prev").onclick=()=>{view.setMonth(view.getMonth()-1);calendar()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);calendar()};
-function tick(){const n=new Date();$("time").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-const M=["The universe is on my side.","Everything I want, wants me more.","You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","You deserve good things.","Rest is part of the plan."];
-let q=new Date().getDate();const say=()=>$("affirm").textContent=M[q++%M.length];$("affirm").onclick=say;
+function tick(){const n=new Date();const t=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("time").textContent=$("clock").dataset.s=="stack"?t.replace(":","\n"):t;if(hour()!=shown)say();$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+const M=[..."Good things are finding their way to you.|You are allowed to take up space.|Your pace is perfect for you.|One gentle step is enough for now.|You are worthy of the love you give.|Something lovely is on its way.|You make ordinary days softer.|Trust the timing of your life.|You have done hard things before.|Your dreams are worth your time.|Be proud of how far you have come.|You are growing, even quietly.|Today is a fresh page.|Your kindness matters.|You can begin again at any moment.|Calm looks beautiful on you.|You are learning, and that is enough.|Let yourself enjoy the little things.|You deserve your own patience.|Your voice is worth hearing.|Joy is allowed to be simple.|You are more capable than your worries say.|Breathe. You are here.|What is meant for you can find you.|You bring your own light.|Progress matters more than perfect.|You are enough as you are.|Choose what feels kind.|Your heart knows how to heal.|Celebrate the small wins.|You are becoming who you hoped to be.|It is okay to ask for help.|Your effort counts.|There is time for you too.|Softness is a kind of strength.|You are welcome exactly as you are.|New doors can open any day.|Speak to yourself like a friend.|You can do this gently.|Hope looks good on you.|Your story is still unfolding.|You are allowed to rest.|Curiosity will take you far.|You are loved more than you know.|Let today be lighter.|Your best can look different each day.|Good energy starts with you.|You are doing this beautifully.|Keep the promise you made to yourself.|The right things take their time.".split("|"),"The universe is on my side.","Everything I want, wants me more.","You are doing better than you think.","Small steps still move you forward.","The best is yet to come.","You deserve good things.","Rest is part of the plan."];
+const hour=()=>{const n=new Date();return Math.floor((n.getTime()-n.getTimezoneOffset()*60000)/36e5)};
+let shown,skip=0;const say=()=>{shown=hour();$("affirm").textContent=M[(shown+skip)%M.length]};$("affirm").onclick=()=>{skip++;say()};
 tick();choose(sel);say();setInterval(tick,1000);
 
 const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
@@ -181,6 +205,13 @@ const move=m=>{if(size)p.z=Math.max(.6,Math.min(2.2,o.z*(b.width+m.clientX-sx)/b
 const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);save("layout",JSON.stringify(layout))};
 addEventListener("pointermove",move);addEventListener("pointerup",up)})}
 IDS.forEach(place);
+// Designs and fonts
+function chooser(box,store,list,use){const set=v=>{use(v);save(store,v);[...box.children].forEach(b=>b.setAttribute("aria-pressed",b.value==v))};
+for(const[v,label]of list){const b=document.createElement("button");b.value=v;b.textContent=label;b.onclick=()=>set(v);box.append(b)}set(load(store)||list[0][0])}
+for(const[id,list]of[["clock",[["box","Classic"],["plain","No box"],["pill","Pill"],["polaroid","Polaroid"],["stack","Stacked"]]],["cal",[["frost","Frosted"],["plain","No box"],["solid","Bold"],["paper","Paper"],["bubble","Bubbles"]]]]){
+const row=document.createElement("div");row.className="pick";$(id).append(row);chooser(row,id+"Style",list,v=>{$(id).dataset.s=v;tick()})}
+const FONTS={elegant:["Bodoni Moda","Dancing Script","Nunito","Instrument Serif"],script:["Dancing Script","Dancing Script","Quicksand","Dancing Script"],classic:["Instrument Serif","Instrument Serif","Nunito","Instrument Serif"],round:["Quicksand","Quicksand","Quicksand","Quicksand"],hand:["Caveat","Caveat","Quicksand","Caveat"]};
+chooser($("fonts"),"font",[["elegant","Elegant"],["script","Script"],["classic","Classic"],["round","Round"],["hand","Handwritten"]],v=>["tf","hf","body","af"].forEach((n,i)=>root.style.setProperty("--"+n,`"${FONTS[v][i]}"`)));
 $("reset").onclick=()=>{layout={};save("layout","{}");for(const id of IDS)$(id).removeAttribute("style");apply()};
 // Install as an app (website only)
 if(!desktop&&location.protocol.startsWith("http")&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});
