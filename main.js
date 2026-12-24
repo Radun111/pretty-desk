@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, screen, Tray, Menu } = require("electron");
 const fs = require("fs");
 const path = require("path");
 let win, tray, quitting = false;
+app.setAppUserModelId("com.prettydesk.app");
 
 // Only one copy runs at a time. Opening it again shows the widgets.
 if (!app.requestSingleInstanceLock()) app.quit();

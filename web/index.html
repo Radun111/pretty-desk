@@ -55,14 +55,14 @@ body{font-family:var(--body,Nunito),sans-serif}button,.btn{font-family:var(--bod
 .pick{display:none;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}.editing .pick{display:flex}
 .pick button{font-size:11px;padding:2px 8px}.pick button[aria-pressed=true]{background:var(--accent);color:#fff}
 #clock .pick{position:absolute;top:100%;left:0;right:0}
-#clock[data-s=plain],#cal[data-s=plain]{background:none;border-color:transparent;text-shadow:0 0 8px #fff,0 0 3px #fff}
+#clock[data-s=plain],.card[data-s=plain]{background:none;border-color:transparent;text-shadow:0 0 8px #fff,0 0 3px #fff}
 #clock[data-s=pill]{background:var(--accent);color:#fff;border-radius:99px;border:4px solid #fff}
 #clock[data-s=polaroid]{background:#fff;border-radius:4px;border-width:10px 10px 30px;transform-origin:top;box-shadow:0 6px 18px #0004}
 #clock[data-s=stack]{width:190px;border-radius:90px 90px 24px 24px}#clock[data-s=stack] h1{font-size:76px;line-height:.95;padding-top:14px}
-#cal[data-s=solid]{background:var(--ink);color:#fff;border-color:var(--ink)}#cal[data-s=solid] #days button{color:#fff}
-#cal[data-s=paper]{background:repeating-linear-gradient(#fffdf7 0 26px,#e9d9e0 26px 27px);border-radius:4px;border-top:14px solid var(--accent)}
-#cal[data-s=bubble]{background:#fff0f5ee;border:3px dashed var(--accent);border-radius:34px}
-#cal[data-s=bubble] #days button{border-radius:50%;background:#fff;aspect-ratio:1}#cal[data-s=bubble] #days .sel{background:var(--accent)}
+.card[data-s=solid]{background:var(--ink);color:#fff;border-color:var(--ink)}.card[data-s=solid] #days button{color:#fff}
+.card[data-s=paper]{background:repeating-linear-gradient(#fffdf7 0 26px,#e9d9e0 26px 27px);border-radius:4px;border-top:14px solid var(--accent)}
+.card[data-s=bubble]{background:#fff0f5ee;border:3px dashed var(--accent);border-radius:34px}
+.card[data-s=bubble] #days button{border-radius:50%;background:#fff;aspect-ratio:1}.card[data-s=bubble] #days .sel{background:var(--accent)}
 #fonts{display:flex;flex-wrap:wrap;gap:4px}#fonts button[aria-pressed=true]{background:var(--accent);color:#fff}
 #bar{top:64px;left:14px;bottom:14px;width:282px;max-width:none;flex-direction:column;flex-wrap:nowrap;overflow:auto;gap:8px}
 .g{flex:none;background:#fffffff0;border-radius:14px;padding:10px 12px}.g h3{font-size:13px;margin-bottom:7px}
@@ -73,6 +73,17 @@ body{font-family:var(--body,Nunito),sans-serif}button,.btn{font-family:var(--bod
 #dl{position:fixed;top:14px;left:14px;width:282px;text-align:center;padding:10px;font-size:15px;background:#b83e66;border:2px solid #fff;color:#fff;box-shadow:0 4px 14px #b83e6680}
 body:not(.editing) #dl{display:none}
 @media(max-width:850px){#bar,#dl{position:static;display:flex;justify-content:center;width:auto;margin:12px}}
+#side2{position:fixed;top:14px;right:314px;width:232px;display:flex;flex-direction:column;gap:10px}
+#tasks{list-style:none;padding:0;max-height:180px;overflow:auto}#tasks li{display:flex;justify-content:space-between;gap:6px;padding:3px 0}
+#tasks button{border:0;background:none;color:inherit;padding:0 4px}#tasks input:checked{accent-color:var(--accent)}#tasks label:has(:checked){text-decoration:line-through;opacity:.6}
+#task,#country{width:100%;border:1px solid #0002;border-radius:8px;padding:6px;font:inherit;background:#fffd;color:var(--ink)}
+#focus{text-align:center}#left{font:500 44px var(--tf,"Bodoni Moda"),serif}#todo h2,#focus h2{font-family:var(--hf,"Dancing Script"),cursive}
+.pick button[data-p]::before{content:"";display:block;width:34px;height:16px;margin:2px auto;border:1px solid var(--accent);border-radius:4px;background:#fff}
+.pick button[data-p=plain]::before{border-style:none;background:none;box-shadow:inset 0 -3px var(--accent)}.pick button[data-p=pill]::before{background:var(--accent);border-radius:99px}
+.pick button[data-p=polaroid]::before{border-width:2px 2px 6px;border-color:#ddd;border-radius:1px}.pick button[data-p=stack]::before{width:18px;border-radius:10px 10px 3px 3px}
+.pick button[data-p=solid]::before{background:var(--ink)}.pick button[data-p=paper]::before{background:repeating-linear-gradient(#fff 0 4px,#e3b9c8 4px 5px);border-top:4px solid var(--accent)}
+.pick button[data-p=bubble]::before{border:2px dashed var(--accent);border-radius:10px}.pick button{border-radius:10px}
+@media(max-width:850px){#side2{position:static;width:auto;margin:12px}}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -82,9 +93,13 @@ body:not(.editing) #dl{display:none}
 <footer><p>Choose your wallpaper, arrange your widgets and make your desk feel like you ♡</p><button id="go">Continue ♡</button><span id="by">by Raduni Thesanya</span></footer>
 </div></section>
 <button id="x" class="hit" title="Close" aria-label="Close" hidden>✕</button>
+<aside id="side2">
+<section id="todo" class="w hit card"><h2>To-do ♡</h2><ul id="tasks"></ul><input id="task" placeholder="Add a task, then press Enter" aria-label="New task"></section>
+<section id="focus" class="w hit card"><h2>Focus time 🍒</h2><div id="left">25:00</div><button id="start">Start</button> <button id="stop">Reset</button></section>
+</aside>
 <header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
-<section id="cal" class="w hit"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
+<section id="cal" class="w hit card"><div class="head"><button id="prev" aria-label="Previous month">‹</button><span id="month"></span><button id="next" aria-label="Next month">›</button></div><div id="days"></div></section>
 <section id="info" class="w hit"><h2 id="picked"></h2><ul id="list"></ul></section>
 <section id="pad" class="w hit"><h2>My notes</h2><input type="date" id="when" aria-label="Note date"><textarea id="notes" placeholder="Write your note"></textarea><button id="keep">Save note</button> <span id="status" role="status"></span></section>
 <button id="affirm" class="hit" title="Show another affirmation"></button>
@@ -97,6 +112,9 @@ body:not(.editing) #dl{display:none}
 <div class="g"><h3>Colour theme</h3><div id="themes"></div><p>Or choose a ready-made colour set.</p></div>
 <div class="g"><h3>Font style</h3><div id="fonts"></div><p>Changes the lettering on every widget.</p></div>
 <div class="g"><h3>More</h3><button id="reset">Reset layout</button> <button id="about">Welcome page</button> <button id="install" hidden>Install app</button> <button id="quit" hidden>Close widgets</button><p>Drag a widget to move it, or its corner to resize.</p></div>
+<div class="g"><h3>Holidays</h3><select id="country" aria-label="Holiday country"></select><p>Pick your country’s public holidays.</p></div>
+<div class="g"><h3>Reminders</h3><label><input type="checkbox" id="remind"> Daily pop-up</label><p>Today’s holidays, note and tasks.</p></div>
+<div class="g"><h3>Backup</h3><button id="backup">Save backup</button> <label class="btn">Restore<input id="restore" type="file" accept=".json" hidden></label><p>Keeps notes, tasks and layout safe.</p></div>
 <button id="done">Save my desk ♡</button>
 </nav>
 <script>
@@ -137,11 +155,16 @@ if(m==Math.floor(n/31)&&day==n%31+1)out.push("🐣 Easter Sunday");
 const i=lunar(d,"islamic-umalqura"),ch=lunar(d,"chinese");
 if(i=="9-1")out.push("🌙 Ramadan begins (may vary)");if(i=="10-1")out.push("🌙 Eid al-Fitr (may vary)");if(i=="12-10")out.push("🐑 Eid al-Adha (may vary)");
 if(ch=="1-1")out.push("🧧 Lunar New Year");if(ch=="8-15")out.push("🥮 Mid-Autumn Festival");
+if(country!="LK"){need(y);const h=world[y]?.[key(d)];return h?["🚩 "+h,...out]:out}
 const own=SL[key(d)];if(!own)return y==2027?out.filter(t=>!t.includes("Eid")):out;
 return["🇱🇰 "+own,...out.filter(t=>!/Eid|Christmas Day|Workers/.test(t))]}
 
 const SL={"2026-12-23":"Unduvap Full Moon Poya","2026-12-25":"Christmas Day"};
 "01-15 Tamil Thai Pongal|01-22 Duruthu Full Moon Poya|02-04 Independence Day|02-20 Navam Full Moon Poya|03-06 Maha Sivarathri|03-10 Eid-ul-Fitr (may change)|03-22 Medin Full Moon Poya|03-26 Good Friday|04-13 Day before Sinhala & Tamil New Year|04-14 Sinhala & Tamil New Year|04-20 Bak Full Moon Poya|05-01 May Day|05-17 Eid-ul-Adha (may change)|05-19 Vesak Full Moon Poya|05-20 Day after Vesak Poya|06-18 Poson Full Moon Poya|07-18 Esala Full Moon Poya|08-15 Milad-un-Nabi (may change)|08-16 Nikini Full Moon Poya|09-15 Binara Full Moon Poya|10-15 Vap Full Moon Poya|10-28 Deepavali|11-13 Il Full Moon Poya|12-13 Unduvap Full Moon Poya|12-25 Christmas Day".split("|").forEach(t=>SL["2027-"+t.slice(0,5)]=t.slice(6));
+let country=load("country")||"LK";const world={};
+async function need(y){if(world[y])return;const id=country,store=`hol-${id}-${y}`;world[y]={};let data=JSON.parse(load(store)||"null");
+if(!data){try{const res=await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${id}`);if(!res.ok)throw 0;data=await res.json();save(store,JSON.stringify(data))}catch{if(id==country)$("status").textContent="Couldn’t load holidays. Check your internet.";return}}
+if(id!=country)return;for(const h of data)world[y][h.date]=h.name;choose(sel)}
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const notes=JSON.parse(load("dated")||"{}");
 let sel=new Date(),view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -167,10 +190,10 @@ const hour=()=>{const n=new Date();return Math.floor((n.getTime()-n.getTimezoneO
 let shown,skip=0;const say=()=>{shown=hour();$("affirm").textContent=M[(shown+skip)%M.length]};$("affirm").onclick=()=>{skip++;say()};
 tick();choose(sel);say();setInterval(tick,1000);
 
-const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true},JSON.parse(load("on")||"{}"));
-const BOX={calendar:"cal",events:"info",notes:"pad"};
+const on=Object.assign({clock:true,calendar:true,events:true,notes:true,messages:true,todo:true,focus:true},JSON.parse(load("on")||"{}"));
+const BOX={calendar:"cal",events:"info",notes:"pad",todo:"todo",focus:"focus"};
 function apply(){$("time").hidden=$("date").hidden=!on.clock;$("affirm").hidden=!on.messages;$("clock").hidden=!on.clock;for(const k in BOX)$(BOX[k]).hidden=!on[k]}
-for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+(k=="messages"?"Affirmations":k[0].toUpperCase()+k.slice(1)));$("picks").append(l)}
+for(const k in on){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on[k];c.onchange=()=>{on[k]=c.checked;apply()};l.append(c," "+({messages:"Affirmations",todo:"To-do",focus:"Timer"}[k]||k[0].toUpperCase()+k.slice(1)));$("picks").append(l)}
 const editing=v=>document.body.classList[v?"add":"remove"]("editing");
 apply();editing(!load("saved"));
 $("edit").onclick=()=>editing(true);
@@ -191,7 +214,7 @@ function follow(){try{const fs=require("fs"),m=String(fs.statSync(current()).mti
 if(desktop){follow();setInterval(follow,10000)}
 
 // Move widgets by dragging, resize from the bottom right corner
-const IDS=["clock","cal","info","pad","affirm"];
+const IDS=["clock","cal","info","pad","affirm","todo","focus"];
 let layout=JSON.parse(load("layout")||"{}");
 function place(id){const e=$(id),p=layout[id];if(!p||innerWidth<=850)return;
 const x=Math.max(0,Math.min(p.x,innerWidth-60)),y=Math.max(0,Math.min(p.y,innerHeight-40));
@@ -207,8 +230,8 @@ addEventListener("pointermove",move);addEventListener("pointerup",up)})}
 IDS.forEach(place);
 // Designs and fonts
 function chooser(box,store,list,use){const set=v=>{use(v);save(store,v);[...box.children].forEach(b=>b.setAttribute("aria-pressed",b.value==v))};
-for(const[v,label]of list){const b=document.createElement("button");b.value=v;b.textContent=label;b.onclick=()=>set(v);box.append(b)}set(load(store)||list[0][0])}
-for(const[id,list]of[["clock",[["box","Classic"],["plain","No box"],["pill","Pill"],["polaroid","Polaroid"],["stack","Stacked"]]],["cal",[["frost","Frosted"],["plain","No box"],["solid","Bold"],["paper","Paper"],["bubble","Bubbles"]]]]){
+for(const[v,label]of list){const b=document.createElement("button");b.value=v;b.textContent=label;if(box.className=="pick"){b.dataset.p=v}b.onclick=()=>set(v);box.append(b)}set(load(store)||list[0][0])}
+for(const[id,list]of[["clock",[["box","Classic"],["plain","No box"],["pill","Pill"],["polaroid","Polaroid"],["stack","Stacked"]]],...["cal","todo","focus"].map(i=>[i,[["frost","Frosted"],["plain","No box"],["solid","Bold"],["paper","Paper"],["bubble","Bubbles"]]])]){
 const row=document.createElement("div");row.className="pick";$(id).append(row);chooser(row,id+"Style",list,v=>{$(id).dataset.s=v;tick()})}
 const FONTS={elegant:["Bodoni Moda","Dancing Script","Nunito","Instrument Serif"],script:["Dancing Script","Dancing Script","Quicksand","Dancing Script"],classic:["Instrument Serif","Instrument Serif","Nunito","Instrument Serif"],round:["Quicksand","Quicksand","Quicksand","Quicksand"],hand:["Caveat","Caveat","Quicksand","Caveat"]};
 chooser($("fonts"),"font",[["elegant","Elegant"],["script","Script"],["classic","Classic"],["round","Round"],["hand","Handwritten"]],v=>["tf","hf","body","af"].forEach((n,i)=>root.style.setProperty("--"+n,`"${FONTS[v][i]}"`)));
@@ -216,6 +239,34 @@ $("reset").onclick=()=>{layout={};save("layout","{}");for(const id of IDS)$(id).
 // Install as an app (website only)
 if(!desktop&&location.protocol.startsWith("http")&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});
 addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();$("install").hidden=false;$("install").onclick=()=>{ev.prompt();$("install").hidden=true}})}
+
+// To-do list
+let tasks=JSON.parse(load("tasks")||"[]");
+function list(){save("tasks",JSON.stringify(tasks));$("tasks").textContent="";tasks.forEach((t,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),x=document.createElement("button");
+c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;list()};l.append(c," "+t.text);x.textContent="✕";x.title="Remove task";x.onclick=()=>{tasks.splice(i,1);list()};li.append(l,x);$("tasks").append(li)})}
+$("task").onkeydown=e=>{const v=e.target.value.trim();if(e.key=="Enter"&&v){tasks.push({text:v,done:false});e.target.value="";list()}};list();
+// Focus timer
+let rest=1500,end=0,audio;
+const draw=()=>$("left").textContent=`${String(Math.floor(rest/60)).padStart(2,"0")}:${String(rest%60).padStart(2,"0")}`;
+const halt=()=>{end=0;$("start").textContent="Start"};
+$("start").onclick=()=>{if(end){halt();return}audio??=new AudioContext();if(!rest)rest=1500;end=Date.now()+rest*1000;$("start").textContent="Pause"};
+$("stop").onclick=()=>{halt();rest=1500;draw()};
+setInterval(()=>{if(!end)return;rest=Math.max(0,Math.round((end-Date.now())/1000));draw();if(rest)return;halt();
+[523,659,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.6)})},500);
+// Holiday country
+for(const[v,n]of [["LK","Sri Lanka"],["AU","Australia"],["CA","Canada"],["FR","France"],["DE","Germany"],["JP","Japan"],["KR","South Korea"],["GB","United Kingdom"],["US","United States"]])$("country").add(new Option(n,v));
+$("country").value=country;$("country").onchange=e=>{country=e.target.value;save("country",country);for(const y in world)delete world[y];choose(sel)};
+// Daily reminder
+function remind(){const d=new Date(),k=key(d);if(!$("remind").checked||load("reminded")==k)return;
+const items=[...events(d),notes[k],...tasks.filter(t=>!t.done).map(t=>"☐ "+t.text)].filter(Boolean);
+if(items.length&&Notification.permission=="granted"){new Notification("Pretty Desk ♡ Today",{body:items.join("\n"),icon:"icons/icon-192.png"});save("reminded",k)}}
+$("remind").checked=load("remind")=="1";
+$("remind").onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!="granted")e.target.checked=false;save("remind",e.target.checked?"1":"");remind()};
+setTimeout(remind,4000);setInterval(remind,60000);
+// Backup and restore
+const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle"];
+$("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
+$("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
 
 if(desktop){const{ipcRenderer}=require("electron");$("quit").hidden=false;$("quit").onclick=()=>window.close();
 // Clicks pass through to your desktop unless the mouse is over a widget
