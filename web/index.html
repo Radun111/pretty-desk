@@ -101,6 +101,8 @@ body:not(.editing) #dl{display:none}
 .desktop:is(.editing,.welcoming) #title{display:flex}
 .desktop:is(.editing,.welcoming){border:1px solid #888}.desktop.editing{background-color:var(--bg)}
 .desktop.editing #dl,.desktop.editing #bar{top:46px}.desktop.editing #side,.desktop.editing #side2{top:46px}.desktop.editing #clock{top:46px}.desktop #welcome{top:32px}
+#todo.shut>:not(.head){display:none}#todo .head{gap:8px}
+#times{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#mins,#own{border:1px solid #0002;border-radius:8px;padding:4px;font:inherit;background:#fffd;color:var(--ink)}#own{width:76px}
 </style></head><body>
 <section id="welcome" class="hit" aria-label="Welcome" hidden><div class="frame">
 <small>Welcome to my cosy</small>
@@ -111,8 +113,8 @@ body:not(.editing) #dl{display:none}
 </div></section>
 <div id="title" class="hit"><span>🍒 Pretty Desk</span><div><button id="min" title="Minimise">—</button><button id="max" title="Maximise or restore">▢</button><button id="x" title="Close">✕</button></div></div>
 <aside id="side2">
-<section id="todo" class="w hit card"><h2>To-do ♡</h2><ul id="tasks"></ul><input id="task" placeholder="Add a task, then press Enter" aria-label="New task"></section>
-<section id="focus" class="w hit card"><h2>Focus time 🍒</h2><div id="left">25:00</div><button id="start">Start</button> <button id="stop">Reset</button></section>
+<section id="todo" class="w hit card"><div class="head"><h2>To-do ♡ <span id="count"></span></h2><button id="peek" aria-controls="tasks">Show</button></div><ul id="tasks"></ul><input id="task" placeholder="Add a task, then press Enter" aria-label="New task"></section>
+<section id="focus" class="w hit card"><h2>Focus time 🍒</h2><div id="left">25:00</div><div id="times"><select id="mins" aria-label="Focus length"></select> <input id="own" type="number" min="1" max="240" placeholder="Custom" aria-label="Custom minutes"></div><button id="start">Start</button> <button id="stop">Reset</button></section>
 </aside>
 <header id="clock" class="w hit"><h1 id="time"></h1><p id="date"></p></header>
 <aside id="side">
@@ -272,14 +274,20 @@ addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();$("install").hid
 // To-do list
 let tasks=JSON.parse(load("tasks")||"[]");
 function list(){save("tasks",JSON.stringify(tasks));$("tasks").textContent="";tasks.forEach((t,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),x=document.createElement("button");
-c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;list()};l.append(c," "+t.text);x.textContent="✕";x.title="Remove task";x.onclick=()=>{tasks.splice(i,1);list()};li.append(l,x);$("tasks").append(li)})}
+c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;list()};l.append(c," "+t.text);x.textContent="✕";x.title="Remove task";x.onclick=()=>{tasks.splice(i,1);list()};li.append(l,x);$("tasks").append(li)});const n=tasks.filter(t=>!t.done).length;$("count").textContent=n?`(${n})`:""}
+const fold=open=>{$("todo").classList.toggle("shut",!open);$("peek").textContent=open?"Hide":"Show";$("peek").setAttribute("aria-expanded",open);save("todoOpen",open?"1":"0")};
+$("peek").onclick=()=>fold($("todo").classList.contains("shut"));fold(load("todoOpen")=="1");
 $("task").onkeydown=e=>{const v=e.target.value.trim();if(e.key=="Enter"&&v){tasks.push({text:v,done:false});e.target.value="";list()}};list();
 // Focus timer
-let rest=1500,end=0,audio;
+let total=(+load("mins")||25)*60,rest=total,end=0,audio;
 const draw=()=>$("left").textContent=`${String(Math.floor(rest/60)).padStart(2,"0")}:${String(rest%60).padStart(2,"0")}`;
 const halt=()=>{end=0;$("start").textContent="Start"};
-$("start").onclick=()=>{if(end){halt();return}audio??=new AudioContext();if(!rest)rest=1500;end=Date.now()+rest*1000;$("start").textContent="Pause"};
-$("stop").onclick=()=>{halt();rest=1500;draw()};
+$("start").onclick=()=>{if(end){halt();return}audio??=new AudioContext();if(!rest)rest=total;end=Date.now()+rest*1000;$("start").textContent="Pause"};
+$("stop").onclick=()=>{halt();rest=total;draw()};
+function length(m){m=Math.round(Math.max(1,Math.min(240,m)));if(![...$("mins").options].some(o=>+o.value==m))$("mins").add(new Option(m+" min",m));$("mins").value=m;save("mins",m);halt();total=rest=m*60;draw()}
+for(const m of [5,15,25,30,45,60,90,120])$("mins").add(new Option(m<60?m+" min":m/60+(m==60?" hour":" hours"),m));
+$("mins").onchange=e=>length(+e.target.value);$("own").onchange=e=>{if(+e.target.value)length(+e.target.value);e.target.value=""};
+length(total/60);
 setInterval(()=>{if(!end)return;rest=Math.max(0,Math.round((end-Date.now())/1000));draw();if(rest)return;halt();
 [523,659,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.6)})},500);
 // Holiday country
@@ -325,7 +333,7 @@ b.onclick=()=>document.querySelectorAll(".pick button").forEach(x=>{if(x.value==
 const watch=new ResizeObserver(soon);IDS.forEach(id=>watch.observe($(id)));addEventListener("resize",soon);soon();
 
 // Backup and restore
-const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit","auto","skin","gtext","gtint"];
+const KEYS=["theme","photo","on","saved","welcomed","layout","dated","tasks","font","country","remind","clockStyle","calStyle","todoStyle","focusStyle","picsStyle","every","shape","fit","auto","skin","gtext","gtint","todoOpen","mins"];
 $("backup").onclick=()=>{const data={};for(const k of KEYS)if(load(k)!=null)data[k]=load(k);data.pictures=pictures;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="pretty-desk-backup.json";a.click()};
 $("restore").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());for(const k of KEYS)if(typeof data[k]=="string")save(k,data[k]);if(Array.isArray(data.pictures))await store(data.pictures.filter(p=>typeof p=="string"&&p.startsWith("data:image/")));location.reload()}catch{alert("That isn’t a Pretty Desk backup file.")}};
 
